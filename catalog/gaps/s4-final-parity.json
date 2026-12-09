@@ -7,5 +7,5 @@
   "prior": "Paper 04 gives a circuit upper bound. The atlas records a dated search for a matching all-length construction.",
   "resolution": "Identify a matching theorem or give a construction or obstruction with the same transition, precision and final readout.",
   "startingPoint": "NNExpressivity.finalParity",
-  "url": "docs/expressivity/README.md#g-ssm-products"
+  "url": "docs/expressivity/index.html#panel=gap&item=g-ssm-products"
 }

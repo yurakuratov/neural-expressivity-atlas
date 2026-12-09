@@ -73,16 +73,24 @@ def build(out, revision):
         return link('result-'+id+'.html',results[id]['title'])
     titles = [('uniform-simulation','General simulation'),('prefix-xor','One-layer prefix tracker'),('decision-xor','Final decision family')]
     walk = '<aside class="walk"><h2>The PARITY walkthrough</h2><ol>'+''.join('<li>'+link('result-'+key+'.html',title)+'</li>' for key,title in titles)+'</ol></aside>'
-    page('index.html','Home','<div class="hero"><div><h1>Neural Expressivity Atlas</h1><p class="lead">Explore what neural architectures can compute under specific assumptions. Follow a claim from its paper to its Lean proof.</p><div class="actions"><a class="button" href="tasks.html">Explore tasks →</a>'+link('compare.html','Compare architectures')+'</div></div>'+walk+'</div><section class="section"><h2>Find a setup, theorem, or paper</h2><label for="search">Search the atlas</label><input id="search" type="search" placeholder="Try PARITY, S4, or saturated attention"><ul class="search-results" id="matches" aria-live="polite"></ul></section><section class="section"><h2>Research collections</h2>'+grid([tile(LEGACY+'architectures.html','Architecture bounds','Browse constructions and exclusions by task, resources, and output.'),tile(LEGACY+'papers.html','Paper audits','Inspect theorem statements, counterexamples, and repairs.'),tile('docs/proof-map/index.html','Proof dependencies','Trace how paper theorems are used in later constructions.'),tile(LEGACY+'index.html','Full evidence matrix','Explore languages, circuits, state tracking, and literature evidence.'),tile('contribute.html','Open questions','Find a scoped question or submit a result.')])+'</section>')
+    collections = grid([
+        tile(LEGACY+'architectures.html','Architecture bounds','Browse constructions and exclusions by task, resources, and output.'),
+        tile(LEGACY+'papers.html','Paper audits','Inspect theorem statements, counterexamples, and repairs.'),
+        tile('docs/proof-map/index.html','Proof dependencies','Trace how paper theorems are used in later constructions.'),
+        tile(LEGACY+'index.html','Full evidence matrix','Explore languages, circuits, state tracking, and literature evidence.'),
+        tile('contribute.html','Open questions','Find a scoped question or submit a result.'),
+    ])
+    home = Template((ROOT/'site/home.html').read_text())
+    page('index.html', 'Home', home.substitute(walk=walk, collections=collections))
     page('tasks.html','Task setups','<h1>Task setups</h1><p class="lead">Choose the input, output timing, and criterion for a correct answer.</p>'+cards(tasks.values(),'task-',lambda r:r['output'])+'<h2>More tasks in the atlas</h2>'+link(LEGACY+'index.html#map=tracking','Group products and state tracking')+' · '+link(LEGACY+'index.html#map=formal','Formal languages'))
     for id,t in tasks.items():
         covered=[r for r in results.values() if id in r['tasks']]
         related=[g for g in gaps.values() if g['task']==id]
         contract_lean = '<pre>import NNExpressivity\n#check '+e(t['lean'])+'</pre>' if t.get('lean') else ''
-        body=link('tasks.html' ,'Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([(k.title(),t[k]) for k in ('input','domain','output','timing','success')])+contract_lean+'<h2>Checked results</h2>'+result_cards(covered)+'<p>'+link(t['comparison'],'Compare constructions, exclusions, and literature evidence for this output')+'</p>'
+        body=link('tasks.html' ,'Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([*t.get('parameters',{}).items(), *((k.title(),t[k]) for k in ('input','domain','output','timing','success'))])+contract_lean+'<h2>Checked results</h2>'+result_cards(covered)+'<p>'+link(t['comparison'],'Compare constructions, exclusions, and literature evidence for this output')+'</p>'
         if related: body+='<h2>Open work</h2>'+''.join(link('contribute.html#'+g['id'],g['title']) for g in related)
         page('task-'+id+'.html',t['title'],body+'<h2>Compare task contracts</h2>'+cards([x for x in tasks.values() if x['id']!=id],'task-',lambda r:r['output']))
-    page('compare.html','Compare architectures','<h1>Compare architectures</h1><p class="lead">Select two setups to see which assumptions change. Follow a definition for its sources and derived properties.</p><label>Architecture family<select id="family"></select></label><div class="pair"><label>First setup<select id="left"></select></label><label>Second setup<select id="right"></select></label></div><label>Show fields<select id="diff"><option value="different">Differences</option><option value="all">All fields</option></select></label><p id="field-count" aria-live="polite"></p><p class="actions"><a id="left-source"></a><a id="right-source"></a></p><div class="tablewrap"><table><thead><tr><th>Field</th><th id="left-name">First setup</th><th id="right-name">Second setup</th></tr></thead><tbody id="rows"></tbody></table></div>')
+    page('compare.html', 'Compare architectures', (ROOT/'site/compare.html').read_text())
     page('results.html','Results','<h1>Results</h1>'+result_cards(results.values())+'<h2>Explore the wider collection</h2>'+link(LEGACY+'papers.html','Published papers and audits')+' · '+link(LEGACY+'index.html','Literature, derived bounds, and gaps'))
     for id,r in results.items():
         file,line=location(r)
@@ -90,20 +98,22 @@ def build(out, revision):
         body=link('results.html','Results')+'<h1>'+e(r['title'])+'</h1><p class="label">'+e(r['kind'])+' · Lean proof</p><p class="lead">'+e(r['claim'])+'</p><h2>Scope and hypotheses</h2><p>'+e(r['correspondence'])+'</p><p>'+ ' · '.join([setup_link(i) for i in r['setups']]+[link('task-'+i+'.html',tasks[i]['title']) for i in r['tasks']])+'</p>'
         if 'paper' in r:
             p=papers[r['paper']]
-            body+='<p>'+link(p['recordUrl'],p['title']+' · '+p['version']+' · '+r['locator'])+' · '+link(LEGACY+'papers.html#paper='+p['id'],'Full audit')+'</p>'
+            body+='<p>'+link(p['recordUrl'],p['title']+' · '+p.get('version',p['recordUrl'])+' · '+r['locator'])+'</p>'
+            if list((ROOT/'lean/Papers').glob(p['id']+'-*/paper-index.json')):
+                body+='<p>'+link(LEGACY+'papers.html#paper='+p['id'],'Full audit')+'</p>'
         if r['uses']: body+='<h2>Uses</h2>'+ ' · '.join(result_link(x) for x in r['uses'])
         downstream=[x for x in results.values() if id in x['uses']]
         if downstream: body+='<h2>Used by</h2>'+result_cards(downstream)
         code='import '+r['module']+'\n#check '+r['declaration']
         if id=='decision-xor': code=(ROOT/'examples/downstream/Example.lean').read_text().strip()
-        body+='<h2>Use in Lean</h2><pre><code>'+e(code)+'</code></pre>'+link(source,r['declaration']+' ↗')
+        body+='<h2>Use in Lean</h2><button data-copy>Copy Lean example</button><pre><code>'+e(code)+'</code></pre>'+link(source,r['declaration']+' ↗')
         credit='Paper authors' if 'paper' in r else 'Original result'
         body+='<h2>Provenance</h2>'+terms([(credit,', '.join(r['authors'])),('Formalization',', '.join(r['formalizers'])),('Independent reviewers',', '.join(r['reviewers']) or 'No independent reviewer recorded')])
         page('result-'+id+'.html',r['title'],body)
     body='<h1>Contribute</h1><p class="lead">Bring a paper, a setup correction, a Lean proof, or a question with a precise success criterion.</p>'+link(REPO+'/issues/new/choose','Open a contribution issue')+' · '+link(REPO+'/blob/'+(revision or 'main')+'/CONTRIBUTING.md','Contributor guide')
     for g in gaps.values():
         body+='<section class="section" id="'+g['id']+'"><h2>'+e(g['title'])+'</h2><p>'+setup_link(g['setup'])+' · '+link('task-'+g['task']+'.html',tasks[g['task']]['title'])+'</p>'+terms([('Status',g['status']),('Prior work',g['prior']),('Resolution',g['resolution']),('Starting definition',g['startingPoint'])])+link(g['url'],'Search scope and prior evidence')+'</section>'
-    page('contribute.html','Contribute',body+'<h2>More research questions</h2>'+link(LEGACY+'README.md#research-gaps','Research gaps in the full atlas'))
+    page('contribute.html','Contribute',body+'<h2>More research questions</h2>'+link(LEGACY+'index.html#panel=gaps','Research gaps in the full atlas'))
     search=[dict(title=r['title'],url=stem+r['id']+'.html',kind=kind) for rows,stem,kind in [(tasks,'task-','Task'),(results,'result-','Result')] for r in rows.values()]
     search += [dict(title=v['title'],url='compare.html?left='+key,kind=v['family']) for key,v in variants.items()]
     for p in papers.values():
