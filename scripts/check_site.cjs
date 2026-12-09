@@ -11,6 +11,7 @@ const types = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".json": "application/json",
+  ".svg": "image/svg+xml",
 };
 async function main() {
   const server = http.createServer((req, res) => {
@@ -47,6 +48,28 @@ async function main() {
     page.on("response", (r) => {
       if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.url());
     });
+    const views = ["index.html", "task-prefix-parity.html", "result-uniform-simulation.html",
+      "compare.html", "docs/expressivity/index.html", "docs/expressivity/architectures.html",
+      "docs/expressivity/architecture-maps.html", "docs/expressivity/papers.html#paper=13",
+      "docs/proof-map/index.html"];
+    const mark = await page.request.get(base+"brand/atlas-mark.svg");
+    assert.equal(mark.status(),200);
+    assert.match(mark.headers()["content-type"],/image\/svg\+xml/);
+    for (const route of views) {
+      await page.goto(base+route);
+      const brand = page.locator(".atlas-header .atlas-brand");
+      assert.equal(await brand.textContent(),"Neural Expressivity Atlas");
+      assert.equal(await brand.evaluate(a=>a.href),base+"index.html");
+      assert.equal(await page.locator('link[rel="icon"]').evaluate(el=>el.href),base+"brand/atlas-mark.svg");
+      assert((await brand.evaluate(a=>getComputedStyle(a,"::before").backgroundImage)).includes(base+"brand/atlas-mark.svg"));
+      assert.deepEqual(await page.getByRole("navigation",{name:"Primary",exact:true})
+        .getByRole("link").evaluateAll(links=>links.map(link=>link.href)),
+        ["tasks.html","compare.html","results.html","docs/expressivity/papers.html","contribute.html"].map(path=>base+path));
+      assert((await page.title()).includes("Neural Expressivity Atlas"));
+      assert(await page.locator(".atlas-header").evaluate(el=>el.scrollWidth<=window.innerWidth));
+    }
+    await page.locator(".atlas-brand").click();
+    assert.equal(page.url(),base+"index.html");
     await page.goto(base);
     await page.getByLabel("Search the atlas").fill("PARITY");
     await page.locator("#matches a").first().waitFor();

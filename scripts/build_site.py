@@ -15,6 +15,7 @@ from registry import ROOT, load, location, checked_results
 
 REPO = 'https://github.com/yurakuratov/neural-expressivity-atlas'
 LEGACY = 'docs/expressivity/'
+HEADER = Template((ROOT/'site/header.html').read_text())
 TEMPLATE = Template((ROOT/'site/layout.html').read_text())
 
 
@@ -91,7 +92,7 @@ def build(out, revision, require_verification=False):
     payload(out,'architectures.json',registry)
     stamp = link(REPO+'/commit/'+revision,revision[:10]) if revision else 'Local preview'
     def page(name,title,body):
-        (out/name).write_text(TEMPLATE.substitute(title=e(title),revision=stamp,body=body))
+        (out/name).write_text(TEMPLATE.substitute(title=e(title),revision=stamp,body=body,header=HEADER.substitute(root='')))
     def cards(records,prefix,caption):
         return grid(tile(prefix+r['id']+'.html',r['title'],caption(r)) for r in records)
     def result_cards(records):
@@ -220,6 +221,7 @@ def build(out, revision, require_verification=False):
     public_js = 'globalThis.atlasCatalog = '+json.dumps(public_catalog,ensure_ascii=False)+';\n'
     copy_legacy(out,papers,revision)
     (out/LEGACY/'registered-claims.js').write_text(public_js)
+    shutil.copytree(ROOT/'site/brand',out/'brand')
     for name in ('atlas.css','atlas.js'): shutil.copyfile(ROOT/'site'/name,out/name)
 
 
@@ -246,7 +248,11 @@ def copy_legacy(out,papers,revision):
                 if folder=='lean': text=text.replace('../../source-', '../../../source-')
                 if src.suffix=='.html':
                     text=text.replace('<script defer src="maps.js">','<script defer src="registered-claims.js"></script><script defer src="maps.js">')
-                    text=text.replace('<body>','<body><nav aria-label="Atlas home" style="padding:.45em 2%;background:#edf3ec"><a href="../../index.html">← Setup-first atlas</a></nav>',1)
+                    root='../' * (len(rel.parts)-1)
+                    text=text.replace('../../site/brand/',root+'brand/')
+                    text=re.sub(r'<header class="atlas-header" data-offline>.*?</header>',
+                                lambda _:HEADER.substitute(root=root),text,count=1,flags=re.S)
+                    text=re.sub(r'<a data-offline [^>]*>Papers</a>','',text)
                 if revision and src.suffix in {'.html','.js'}:
                     text=re.sub(r'\.\./\.\./(lean/[^)\s\x22\x27]+\.lean#L\d+)', lambda m: REPO+'/blob/'+revision+'/'+m[1], text)
                 dest.write_text(text)

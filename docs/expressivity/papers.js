@@ -53,7 +53,7 @@ function tags(r){
 }
 function metadata(p){return '<p class="byline">'+esc(p.authors)+' <span>· '+esc(p.versionLabel)+'</span></p>';}
 function library(){
-  return '<header class="paper-title"><div class="crumb">Expressivity Atlas</div><h1>Papers</h1></header>'+
+  return '<header class="paper-title"><div class="crumb">Neural Expressivity Atlas</div><h1>Papers</h1></header>'+
     '<div class="paper-list">'+Object.values(papers).sort((a,b)=>a.number.localeCompare(b.number)).map(p=>
       '<article><div class="paper-number">'+p.number+'</div><div><h2>'+anchor(route(p),p.title)+'</h2>'+metadata(p)+
       (p.audit?counts(p)+'<p class="paper-note">' +note(p)+'</p>':p.number==='45'?'<p class="pending">Survey · formal languages</p>':'<p class="pending">Result inventory pending</p>')+'</div></article>').join('')+'</div>';
@@ -198,7 +198,7 @@ function renderPapers(){
   const main=document.getElementById('paper-content');
   if(!p || !Object.hasOwn(papers,q.get('paper'))){
     main.innerHTML=library();
-    document.title='Papers · Expressivity Atlas';
+    document.title='Papers · Neural Expressivity Atlas';
   }else{
     const section=q.get('section') || 'overview';
     const item=p.audit && allNodes(p).find(n=>n.id===q.get('item'));
@@ -216,7 +216,7 @@ function renderPapers(){
       '<li>'+anchor('../../result-'+id+'.html',r.title)+' · '+esc(r.label)+' · '+esc(r.verification)+'</li>').join('')+'</ul>';
     main.innerHTML=header(p,section,item)+'<div class="paper-body">'+body+'</div>';
     if(item && q.get('direction')==='reverse') document.getElementById('direction-reverse')?.scrollIntoView();
-    document.title=(item?item.name+' · ':'')+p.title+' · Expressivity Atlas';
+    document.title=(item?item.name+' · ':'')+p.title+' · Neural Expressivity Atlas';
   }
 }
 window.addEventListener('hashchange',()=>{

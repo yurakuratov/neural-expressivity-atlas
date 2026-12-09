@@ -1,0 +1,78 @@
+.atlas-header, .atlas-view-nav {
+  background: #fafaf5;
+  color: #1a2926;
+  border-bottom: 1px solid #cfd9d3;
+  font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+}
+.atlas-header-inner, .atlas-view-links {
+  width: min(1120px, 92%);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.atlas-header-inner {
+  justify-content: space-between;
+  min-height: 68px;
+  padding-block: 12px;
+  gap: 8px 28px;
+  box-sizing: border-box;
+}
+.atlas-header .atlas-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font: 650 20px/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.atlas-brand::before {
+  content: "";
+  width: 38px;
+  height: 38px;
+  flex: none;
+  background: url("atlas-mark.svg") center / contain no-repeat;
+}
+.atlas-primary, .atlas-view-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 19px;
+}
+.atlas-primary a, .atlas-view-links a, .atlas-view-links button {
+  color: #24584b;
+  text-decoration: none;
+  font: 500 15px/1.4 "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  padding-block: 5px;
+}
+.atlas-header a:hover, .atlas-view-links a:hover, .atlas-view-links button:hover,
+.atlas-view-links [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.atlas-header a:focus-visible, .atlas-view-links :focus-visible {
+  outline: 2px solid #985b20;
+  outline-offset: 3px;
+}
+.atlas-view-nav { background: #edf2ec; }
+.atlas-view-links { padding-block: 4px; }
+.atlas-view-links a, .atlas-view-links button { font-size: 14px; }
+.atlas-view-links button {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .atlas-header-inner { padding-block: 8px; }
+  .atlas-primary, .atlas-view-links { gap: 0 13px; }
+  .atlas-primary { gap: 0 12px; }
+  .atlas-primary a { font-size: 14px; }
+  .atlas-brand::before { width: 32px; height: 32px; }
+}
+@media (max-width: 350px) {
+  .atlas-primary { gap: 0 6px; }
+  .atlas-primary a { font-size: 13px; }
+}

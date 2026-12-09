@@ -275,12 +275,12 @@ function render(){
       (state.view==='text'?configText(g):'<div class="plane-scroll" tabindex="0" aria-label="Scrollable configuration map">'+configMap(g)+'</div>')+relationLinks(g);
   }
   const overview=url({island:'',axes:'',site:'',compare:'',relation:''});
-  root.innerHTML='<div class="atlas-crumb">Expressivity Atlas <span>/</span> Architectures'+(entry?' <span>/</span> '+link(overview,archNames[arch]):'')+'</div>'+
+  root.innerHTML='<div class="atlas-crumb">Neural Expressivity Atlas <span>/</span> Architectures'+(entry?' <span>/</span> '+link(overview,archNames[arch]):'')+'</div>'+
     '<header class="arch-title"><h1>'+h(heading)+'</h1><nav class="view-switch" aria-label="Display">'+mapMode('Map','map')+mapMode('Text','text')+'</nav></header>'+
     controls()+'<div class="map-frame">'+body+'</div>'+legend()+
     (!entry?'<p class="reading-note">Select an island to explore its assumptions, or a landmark to inspect the evidence. Island size and distance are for navigation.</p>':'')+
     (relation?relationPanel(g,relation):key?sitePanel(g,key):'')+(!entry?allVariants():'');
-  document.title=heading+' · Architecture atlas';
+  document.title=heading+' · Neural Expressivity Atlas';
   if(axes==='tracking' && smallMap.matches){
     const scroll=root.querySelector('.plane-scroll'), active=scroll?.querySelector('.active-task');
     if(active)scroll.scrollLeft+=active.getBoundingClientRect().left-scroll.getBoundingClientRect().left-

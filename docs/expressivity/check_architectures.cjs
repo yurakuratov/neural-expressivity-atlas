@@ -14,7 +14,7 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     const pin=name=>page.locator('svg').getByRole('link',{name,exact:true});
     const panel=page.locator('#selection');
     await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
-    await page.getByRole('link',{name:'Architectures',exact:true}).click();
+    await page.getByRole('link',{name:'Architecture bounds',exact:true}).click();
     const grid = page.locator('#tf-lean-bounds');
     await grid.getByRole('heading',{name:'Sequence model classes and state tracking'}).waitFor();
     const gridURL = page.url();
