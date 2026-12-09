@@ -15,3 +15,5 @@ Lean CI resolves the catalog declarations and checks the transitive axioms of ev
 ## Publication
 
 The main branch builds a static Pages artifact from the checked commit. Successful PR builds attach site previews. For a release, verify the live revision and downstream import, create a version tag, and summarize new theorems, changed interpretations, and public API changes. A corrected result keeps its ID and links to the previous commit in the PR.
+
+Paper 13’s audit notes and proof-map artifacts are generated from its paper index. When the diagram changes, install pdflatex and Poppler, rebuild the site, and include the refreshed diagram in the same PR.

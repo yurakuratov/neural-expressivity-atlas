@@ -48,6 +48,7 @@ def source_map(index, main, claims):
                 raise ValueError(f'Unclosed statement at {at}')
         return dict(href=f'{local(sources[i])}#L{line}', excerpt='\n'.join(excerpt))
 
+    render(folder, only_changed=True)
     version = (REPO/'lean-toolchain').read_text().strip().removeprefix('leanprover/lean4:v')
     data['declarations'] = {}
     for key, file in data['proofs'].items():
@@ -100,6 +101,7 @@ def source_map(index, main, claims):
         else:
             data['edgeSources'][a+'/'+b] = passage(edge['at'])
     data['artifacts'] = {ext:local(folder/f'proof-map.{ext}') for ext in ('pdf','png','tex')}
+    write_audit(folder, data, sources)
     data['audit'] = local(folder/'RESULTS.md')
     return data
 
@@ -120,7 +122,7 @@ def write_audit(folder, data, sources):
         '| Published result | Lean evidence | Scope |', '|---|---|---|']
     for n in results:
         i, line = n['at']
-        source = f'{os.path.relpath(sources[i],folder)}#L{line}'
+        source = f'https://yurakuratov.github.io/neural-expressivity-atlas/source-13.html?file={sources[i].name}#L{line}'
         links = []
         for key in n['refs']:
             decl = data['declarations'][key]
@@ -142,7 +144,7 @@ def write_audit(folder, data, sources):
     lines += ['', '## Verification', '', data['buildDate'] + '. ' + data['buildRecord'], '',
               'Run from the repository root.', '',
               '```sh', 'lake build',
-              'python3 docs/expressivity/build_catalog.py', 'node docs/expressivity/check_evidence.cjs', '```', '',
+              'python3 scripts/build_site.py', 'node docs/expressivity/check_evidence.cjs', '```', '',
               'The [paper index](paper-index.json) supplies status, declaration names, dependencies, '
               'source locations and map coordinates. The catalog generator updates this audit and the offline map. '
               'The initial published-argument map opened with 0/10 results checked.', '']
