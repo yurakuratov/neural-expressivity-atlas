@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: atlas-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -13,12 +16,12 @@ jobs:
     env:
       MATHLIB_NO_CACHE_ON_UPDATE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Install Elan
         run: |
           curl --proto '=https' -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6.1.0
         id: dependencies
         with:
           path: .lake/packages
@@ -32,8 +35,8 @@ jobs:
     name: Audit sources and test Pages
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: npm
@@ -43,17 +46,18 @@ jobs:
         run: python3 scripts/build_site.py
       - name: Check evidence and navigation
         run: |
+          python3 scripts/test_rejections.py
           node docs/expressivity/check_evidence.cjs
           node docs/expressivity/check_model_cards.cjs
           node docs/expressivity/check_architectures.cjs
           node docs/proof-map/check_map.cjs
           node scripts/check_site.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: github.event_name == 'pull_request'
         with:
           name: atlas-preview
           path: dist/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         if: github.ref == 'refs/heads/main'
         with:
           path: dist/
@@ -72,5 +76,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5.0.1
         id: deployment

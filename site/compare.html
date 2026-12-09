@@ -1,0 +1,33 @@
+<h1>Compare architectures</h1>
+<p class="lead">
+  Select two setups to see which assumptions change. Follow a definition for its
+  sources and derived properties.
+</p>
+<label>Architecture family<select id="family"></select> </label>
+<div class="pair">
+  <label>First setup<select id="left"></select> </label>
+  <label>Second setup<select id="right"></select> </label>
+</div>
+<label
+  >Show fields<select id="diff">
+    <option value="different">Differences</option>
+    <option value="all">All fields</option>
+  </select>
+</label>
+<p id="field-count" aria-live="polite"></p>
+<p class="actions">
+  <a id="left-source"> </a>
+  <a id="right-source"> </a>
+</p>
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th id="left-name">First setup</th>
+        <th id="right-name">Second setup</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>

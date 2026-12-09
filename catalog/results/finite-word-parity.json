@@ -1,0 +1,15 @@
+{
+  "id": "finite-word-parity",
+  "title": "Feed a finite word to the PARITY circuit",
+  "kind": "Construction",
+  "claim": "For every finite list of Booleans, the parser of the generated decision circuit returns the XOR of the input word.",
+  "correspondence": "This interface supplies the bits of the actual input list to the circuit. An out-of-range lookup defaults to false. The length-zero decision agrees with the XOR of the empty list.",
+  "setups": ["indexed-xor"],
+  "tasks": ["final-parity"],
+  "module": "NNExpressivity",
+  "declaration": "NNExpressivity.decidesFinalParity",
+  "uses": ["decision-xor"],
+  "authors": ["Neural Expressivity Atlas contributors"],
+  "formalizers": ["Neural Expressivity Atlas contributors"],
+  "reviewers": []
+}
