@@ -43,16 +43,22 @@ def build(out, revision):
     papers, setups, tasks, results, gaps = (db[k] for k in ('papers','setups','tasks','results','gaps'))
     registry = json.loads(subprocess.check_output(['node','scripts/export_setups.cjs'],cwd=ROOT))
     variants = registry['variants']
-    for id,v in variants.items():
-        v['url'] = LEGACY+'index.html#panel=variant&item='+id
-        if id in setups:
-            meta = setups[id]
-            v.update(title=meta['title'],family=meta['family'])
+    for id, variant in variants.items():
+        variant['url'] = LEGACY + 'index.html#panel=variant&item=' + id
+        variant['family'] = {'transformer':'Transformer', 'recurrent':'Recurrent'}.get(
+            variant['family'], variant['family'].capitalize())
+    for id, setup in setups.items():
+        if 'variant' in setup:
+            if setup['variant'] not in variants:
+                raise ValueError(f'Unknown architecture variant in {id}')
+            variant = dict(variants[setup['variant']])
         else:
-            v['family'] = {'transformer':'Transformer','recurrent':'Recurrent'}.get(v['family'],v['family'].capitalize())
-    for id,setup in setups.items():
-        if id != setup['variant'] or id not in variants:
-            raise ValueError(f'Unknown legacy setup {id}')
+            paper = papers[setup['paper']]
+            variant = dict(url=paper['recordUrl'], values=setup['fields'])
+            for field in variant['values']:
+                if field not in registry['fields']:
+                    raise ValueError(f'Unknown architecture field {field} in {id}')
+        variants[id] = {**variant, 'title':setup['title'], 'family':setup['family']}
     payload(out,'architectures.json',registry)
     stamp = link(REPO+'/commit/'+revision,revision[:10]) if revision else 'Local preview'
     def page(name,title,body):
@@ -72,7 +78,8 @@ def build(out, revision):
     for id,t in tasks.items():
         covered=[r for r in results.values() if id in r['tasks']]
         related=[g for g in gaps.values() if g['task']==id]
-        body=link('tasks.html','Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([(k.title(),t[k]) for k in ('input','domain','output','timing','success')])+f'<pre>import NNExpressivity\n#check {e(t["lean"])}</pre><h2>Checked results</h2>'+result_cards(covered)+'<p>'+link(t['comparison'],'Compare constructions, exclusions, and literature evidence for this output')+'</p>'
+        contract_lean = '<pre>import NNExpressivity\n#check '+e(t['lean'])+'</pre>' if t.get('lean') else ''
+        body=link('tasks.html' ,'Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([(k.title(),t[k]) for k in ('input','domain','output','timing','success')])+contract_lean+'<h2>Checked results</h2>'+result_cards(covered)+'<p>'+link(t['comparison'],'Compare constructions, exclusions, and literature evidence for this output')+'</p>'
         if related: body+='<h2>Open work</h2>'+''.join(link('contribute.html#'+g['id'],g['title']) for g in related)
         page('task-'+id+'.html',t['title'],body+'<h2>Compare task contracts</h2>'+cards([x for x in tasks.values() if x['id']!=id],'task-',lambda r:r['output']))
     page('compare.html','Compare architectures','<h1>Compare architectures</h1><p class="lead">Select two setups to see which assumptions change. Follow a definition for its sources and derived properties.</p><label>Architecture family<select id="family"></select></label><div class="pair"><label>First setup<select id="left"></select></label><label>Second setup<select id="right"></select></label></div><label>Show fields<select id="diff"><option value="different">Differences</option><option value="all">All fields</option></select></label><p id="field-count" aria-live="polite"></p><p class="actions"><a id="left-source"></a><a id="right-source"></a></p><div class="tablewrap"><table><thead><tr><th>Field</th><th id="left-name">First setup</th><th id="right-name">Second setup</th></tr></thead><tbody id="rows"></tbody></table></div>')

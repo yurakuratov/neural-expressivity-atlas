@@ -4,7 +4,7 @@ Start with [an issue](https://github.com/yurakuratov/neural-expressivity-atlas/i
 
 ## Add a result
 
-1. Find task and architecture IDs in `catalog/`. Define input, output timing, and success for a new task. Register architecture assumptions in the existing field dictionary and variant definitions under `docs/expressivity/`, then reference the variant in `catalog/setups/`. Preserve the difference between unspecified and unrestricted choices.
+1. Find task and architecture IDs in `catalog/`. Define input, output timing, and success for a new task. In `catalog/setups/`, reference a legacy variant, or supply `id`, `title`, `family`, a cited `paper` ID, and a `fields` object keyed by the field dictionary. Add family-specific terms to `docs/expressivity/FIELDS.md` as needed. Preserve the difference between unspecified and unrestricted choices.
 2. Add the proof under `lean/Papers/` or `lean/Research/`. Use `lean/Core/` for shared components. Export stable interfaces through `NNExpressivity`.
 3. Follow a JSON record in `catalog/results/`. Record the module and fully qualified declaration, quantifiers, scope, dependencies, and credit. Literature suggestions and external proofs can enter through cited paper records. A checked result needs an integrated Lean proof.
 4. Run `python3 scripts/check_lean.py` and `python3 scripts/build_site.py`. Install browser dependencies with `npm ci && npx playwright install chromium`. Run `node scripts/check_site.cjs` for the Pages walkthrough. CI also exercises the full legacy atlas.

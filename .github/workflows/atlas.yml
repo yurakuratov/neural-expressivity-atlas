@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: atlas-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -43,6 +46,7 @@ jobs:
         run: python3 scripts/build_site.py
       - name: Check evidence and navigation
         run: |
+          python3 scripts/test_rejections.py
           node docs/expressivity/check_evidence.cjs
           node docs/expressivity/check_model_cards.cjs
           node docs/expressivity/check_architectures.cjs

@@ -13,7 +13,7 @@ def main():
     results = list(registry['results'].values())
     subprocess.run(['lake','build'], cwd=ROOT, check=True)
     modules = sorted({'NNExpressivity', *(r['module'] for r in results)})
-    names = [r['declaration'] for r in results] + [r['lean'] for r in registry['tasks'].values()]
+    names = [r['declaration'] for r in results] + [r['lean'] for r in registry['tasks'].values() if r.get('lean')]
     with tempfile.TemporaryDirectory() as tmp:
         from pathlib import Path
         file = Path(tmp) / 'Audit.lean'
