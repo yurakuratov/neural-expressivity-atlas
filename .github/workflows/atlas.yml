@@ -41,7 +41,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Hosted Ubuntu already supplies Chrome and its system libraries.
+      - run: npx playwright install --only-shell chromium
       - name: Verify source checksums and locators, then build the site
         run: python3 scripts/build_site.py
       - name: Check evidence and navigation
