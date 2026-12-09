@@ -1,0 +1,16 @@
+{
+  "id": "13",
+  "title": "Saturated Transformers are Constant-Depth Threshold Circuits",
+  "archiveStem": "13-2106.16213-merrill-sabharwal-smith-saturated-transformers",
+  "recordUrl": "https://arxiv.org/abs/2106.16213v3",
+  "pdf": "https://arxiv.org/pdf/2106.16213v3",
+  "sourceUrl": "https://arxiv.org/src/2106.16213v3",
+  "viewer": true,
+  "version": "2106.16213v3",
+  "edition": "Version printed on the PDF",
+  "auditSources": {
+    "SatAttnTC0-v2.tex": "2ce8de097f81b6bcdfbb6ec3594b79f7e98acf40fede277630b2f9a2138c807c",
+    "appendix.tex": "3150313d9b516dd9eccda3bd54f76b3696c8e5c190377f97330a8fdace94340a"
+  },
+  "mainTex": "SatAttnTC0-v2.tex"
+}

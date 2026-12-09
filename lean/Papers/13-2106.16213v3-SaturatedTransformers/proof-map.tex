@@ -1,0 +1,99 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesans}
+\usepackage{fix-cm}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{slate}{HTML}{41596E}
+\definecolor{linec}{HTML}{C7D3DC}
+\definecolor{paperbg}{HTML}{EFF3F7}
+\definecolor{issue}{HTML}{A43623}
+\definecolor{issuebg}{HTML}{FCEDE8}
+\definecolor{alt}{HTML}{006B60}
+\definecolor{altbg}{HTML}{E1F4EE}
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\putat}[3]{\node[anchor=west,align=left,inner sep=0] at (#1,#2) {#3};}
+\newcommand{\heading}[3]{%
+  \draw[linec] (.8,#1) -- (27.2,#1);
+  \putat{.8}{#1+.54}{\sz{16}{18}\bfseries #2}
+  \node[anchor=east,inner sep=0,text=slate] at (27.2,#1+.54) {#3};}
+\newcommand{\entry}[7]{%
+  \node[box,fill=#4,minimum height=1.62cm] (#1) at (#2,#3)
+  {{\color{#5}\sz{13.3}{14}\bfseries #6}\\[2pt]#7};}
+\newcommand{\verified}{\textcolor{alt}{\ensuremath{\checkmark}}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=-1cm,text=ink,font=\sz{11.2}{12.6},
+  box/.style={align=center,rounded corners=4pt,inner sep=2pt,outer sep=0,
+    text width=5.25cm,minimum width=5.4cm},
+  link/.style={-{Stealth[length=2.3mm,width=2mm]},line width=1.15pt,
+    draw=slate,rounded corners=4pt,shorten >=1pt},
+  reuse/.style={link,dash pattern=on 0pt off 3.3pt,line cap=round},
+  gap/.style={link,draw=issue,dash pattern=on 4pt off 2.8pt},
+  lean/.style={link,draw=alt,line width=1.7pt}]
+
+\path[use as bounding box] (0,0) rectangle (28,25.25);
+\putat{.8}{.91}{\sz{24}{26}\bfseries Saturated Transformers \enspace{\color{linec}\textbar}\enspace Proof dependencies}
+\node[anchor=east,inner sep=0,align=right,text=slate] at (27.2,.95) {Merrill, Sabharwal \& Smith \enspace arXiv:2106.16213v3\\Lean proof status \enspace 8 December 2026};
+\putat{.8}{1.79}{\sz{12}{14}Arrows point to the proof that uses each result.}
+\putat{10.35}{1.79}{\sz{12}{14}\verified\ Proved in Lean under the stated assumptions}
+\putat{21.1}{1.79}{\sz{12}{14}{\color{issue}$\boldsymbol{\times}$} Checked issue}
+\draw[link] (0.8,2.61)--(1.90,2.61); \putat{2.07}{2.61}{Paper dependency}
+\draw[reuse] (6.62,2.61)--(7.72,2.61); \putat{7.89}{2.61}{Paper reuses a construction}
+\draw[gap] (14.15,2.61)--(15.25,2.61); \putat{15.42}{2.61}{Disputed paper dependency}
+\draw[lean] (22.1,2.61)--(23.20,2.61); \putat{23.37}{2.61}{Alternative Lean proof}
+\heading{3.17}{Rational and time-bounded recognition}{Section 4 and Appendix C}
+\heading{8.73}{Beyond constant-depth Boolean circuits}{Section 5}
+\heading{12.21}{Dyadic representation size}{Section 6}
+\heading{17.45}{Threshold circuit simulation}{Section 7}
+\entry{theorem-1}{10.5}{5.17}{paperbg}{ink}{\verified\ Theorem 1}{Rational universality}
+\entry{theorem-2}{10.5}{7.43}{paperbg}{ink}{Theorem 2\\{\sz{10.5}{12}Rationals, T(m) = m$^2$}}{\mbox{\sz{10.2}{11.2}{\color{issue}$\boldsymbol{\times}$}\ AHAT $\subseteq$ TIME \enspace counterexample}\\\mbox{\sz{10.2}{11.2}\verified\ TIME $\subseteq$ AHAT \enspace proved}}
+\entry{theorem-3}{10.5}{10.75}{paperbg}{ink}{\verified\ Theorem 3}{A language outside AC$^0$}
+\entry{lemma-1}{3.5}{14.25}{paperbg}{ink}{\verified\ Lemma 1}{Size of a dyadic sum}
+\entry{theorem-4}{10.5}{14.25}{issuebg}{issue}{$\boldsymbol{\times}$ Theorem 4}{Published layer-size bound}
+\entry{corollary-4-1}{17.5}{16.35}{paperbg}{ink}{\verified\ Corollary 4.1}{Saturated representation size}
+\entry{lemma-2}{3.5}{19.65}{paperbg}{ink}{\verified\ Lemma 2}{Local lookup circuit}
+\entry{corollary-2-1}{10.5}{19.65}{paperbg}{ink}{\verified\ Corollary 2.1}{Polynomial local lookup}
+\entry{lemma-3}{17.5}{19.65}{paperbg}{ink}{\verified\ Lemma 3}{Dyadic summation circuit}
+\entry{theorem-5}{24.5}{19.65}{paperbg}{ink}{\verified\ Theorem 5}{Nonuniform TC$^0$ upper bound}
+\entry{prime}{3.5}{5.17}{issuebg}{issue}{$\boldsymbol{\times}$ Prime encoding}{Reciprocal of a position prime}
+\entry{time-encoding}{3.5}{7.43}{issuebg}{issue}{$\boldsymbol{\times}$ Positional encoding}{Power-of-two positions}
+\entry{majority}{3.5}{10.75}{paperbg}{ink}{\verified\ One uniform head}{Strict binary majority}
+\entry{hardness}{17.5}{10.75}{paperbg}{ink}{\verified\ Circuit lower bound}{MAJORITY outside AC$^0$}
+\entry{rational-repair}{17.5}{5.17}{altbg}{alt}{\verified\ Length marker}{One marked position}
+\entry{resource-decoder}{24.5}{5.17}{altbg}{alt}{\verified\ Repaired decoder}{Recover all n input bits}
+\entry{corrected-theorem-4}{10.5}{16.35}{altbg}{alt}{\verified\ Corrected Theorem 4}{O(log n) weights imply O(log n) layer values}
+\entry{size-repair}{24.5}{16.35}{altbg}{alt}{\verified\ Saturated weights}{Tie counts give O(log n)-bit weights}
+\entry{integer-adder}{17.5}{22.12}{altbg}{alt}{\verified\ Signed dyadic sum}{Bias, add and remove the bias}
+\entry{quadratic-clock}{24.5}{7.43}{altbg}{alt}{\verified\ Quadratic local clock}{Language outside quadratic time}
+\entry{theorem-2-dyadic}{17.5}{7.43}{paperbg}{ink}{Theorem 2\\{\sz{10.5}{12}Dyadics, T(m) = m$^2$}}{\mbox{\sz{10.2}{11.2}{\color{issue}$\boldsymbol{\times}$}\ AHAT $\subseteq$ TIME \enspace counterexample}\\\mbox{\sz{10.2}{11.2}\verified\ TIME $\subseteq$ AHAT \enspace proved}}
+\draw[gap] (prime) -- (theorem-1);
+\draw[gap] (time-encoding) -- (theorem-2);
+\draw[link] (majority) -- (theorem-3);
+\draw[link] (hardness) -- (theorem-3);
+\draw[link] (lemma-1) -- (theorem-4);
+\draw[gap] (theorem-4) -- (17.5,14.25) -- (corollary-4-1);
+\draw[link] (lemma-2) -- (corollary-2-1);
+\draw[link] (corollary-2-1) -- (lemma-3);
+\draw[link] (corollary-2-1) -- (10.5,18.63) -- (22.9,18.63) -- (22.9,18.63 |- theorem-5.north);
+\draw[link] (lemma-3) -- (theorem-5);
+\draw[gap] (theorem-4) -- (10.5,15.39) -- (27.62,15.39) -- (27.62,19.65) -- (theorem-5);
+\draw[link] (lemma-1) -- (0.37,14.25) -- (0.37,23.7) -- (26.25,23.7) -- (26.25,23.7 |- theorem-5.south);
+\draw[link] (lemma-2) -- (3.5,23.23) -- (25.15,23.23) -- (25.15,23.23 |- theorem-5.south);
+\draw[lean] (rational-repair) -- (theorem-1);
+\draw[lean] (size-repair) -- (corollary-4-1);
+\draw[lean] (integer-adder) -- (lemma-3);
+\draw[lean] (size-repair) -- (theorem-5);
+\draw[lean] (resource-decoder) -- (24.5,6.31) -- (11.95,6.31) -- (11.95,6.31 |- theorem-2.north);
+\draw[lean] (corrected-theorem-4) -- (corollary-4-1);
+\draw[lean] (corollary-4-1) -- (17.5,17.3) -- (23.8,17.3) -- (23.8,17.3 |- theorem-5.north);
+\draw[lean] (quadratic-clock) -- (24.5,8.64) -- (10.5,8.64) -- (10.5,8.64 |- theorem-2.south);
+\draw[lean] (quadratic-clock) -- (theorem-2-dyadic);
+\putat{21.8}{10.75}{{\bfseries Strict majority}\\Both counts share a positive scale.\\The first position rejects ties.}
+\putat{0.8}{16.35}{{\bfseries Counterexample to Theorem 4}\\A fixed coordinate can have weight\\1/2$^n$. Its denominator takes n + 1 bits.}
+\putat{5.15}{22.12}{{\bfseries Reuse from paper 01}\\Shift signed terms to nonnegative integers.\\Use the checked adder, then undo the shift.}
+\draw[linec] (.8,24.0)--(27.2,24.0);
+\putat{.8}{24.62}{\color{slate}Numbered results \enspace 8 proved \enspace $\cdot$ \enspace 2 with a checked counterexample \enspace $\cdot$ \enspace 0 partial}
+\node[anchor=east,inner sep=0,text=slate] at (27.2,24.62) {Proofs and assumptions linked in \texttt{RESULTS.md}};
+\end{tikzpicture}
+\end{document}

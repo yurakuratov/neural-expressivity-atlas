@@ -1,0 +1,352 @@
+{
+  "roots": {
+    "Paper 01": "lean/Papers/01-2207.00729v4-ParallelismTradeoff/lean",
+    "Project": "lean/Research",
+    "Paper 13": "lean/Papers/13-2106.16213v3-SaturatedTransformers/lean"
+  },
+  "results": [
+    {
+      "id": "paper01-theorem2",
+      "group": "Paper 01",
+      "label": "Theorem 2",
+      "title": [
+        "Generate the transformer",
+        "circuit in log space"
+      ],
+      "file": "FullTransformerFamily",
+      "theorem": "theorem_two_full",
+      "xy": [
+        12,
+        16
+      ],
+      "summary": "Fix the architecture, affine log-precision rule and space-bounded local operations. A single machine given the input length writes a polynomial-size threshold circuit that agrees with the transformer at every output port.",
+      "links": [
+        [
+          "Paper 01 audit and assumptions",
+          "../expressivity/papers.html#paper=01&item=theorem-2"
+        ]
+      ]
+    },
+    {
+      "id": "paper01-corollary21",
+      "group": "Paper 01",
+      "label": "Corollary 2.1",
+      "title": [
+        "Effective transformers",
+        "have a TC⁰ upper bound"
+      ],
+      "file": "FullTransformerFamily",
+      "theorem": "corollary_two_one",
+      "xy": [
+        275,
+        16
+      ],
+      "uses": [
+        "paper01-theorem2"
+      ],
+      "summary": "For d fixed layers the generated circuit has output depth at most 3 + 49d. This is the upper-bound direction. Every task solved by a transformer satisfying the hypotheses has an L-uniform TC⁰ simulation.",
+      "links": [
+        [
+          "Paper 01 dependency map",
+          "../expressivity/papers.html#paper=01&section=map"
+        ]
+      ]
+    },
+    {
+      "id": "local-programs",
+      "group": "Project",
+      "label": "Uniformity hypothesis",
+      "title": [
+        "Four fixed programs",
+        "implement the local maps"
+      ],
+      "file": "ParityUniform",
+      "theorem": "local_programs",
+      "xy": [
+        12,
+        143
+      ],
+      "summary": "The same four programs implement embedding, scoring, weighting and activation at every length. Their space bound discharges the general simulator’s local-computation hypothesis for this particular transformer."
+    },
+    {
+      "id": "prefix-count",
+      "group": "Project",
+      "label": "Counting construction",
+      "title": [
+        "The rounded head gives",
+        "the exact prefix count"
+      ],
+      "file": "PrefixCounting",
+      "theorem": "countAt_correct",
+      "xy": [
+        12,
+        290
+      ],
+      "summary": "For every k up to the input length, the decoder recovers the number of ones in the first k tokens from the rounded head and the prefix length. Taking this count modulo two gives running parity."
+    },
+    {
+      "id": "bit-parity",
+      "group": "Project",
+      "label": "Bit encoding",
+      "title": [
+        "The designated state bit",
+        "is the prefix XOR"
+      ],
+      "file": "ParityBitModel",
+      "theorem": "run_bit",
+      "xy": [
+        275,
+        222
+      ],
+      "uses": [
+        "prefix-count"
+      ],
+      "summary": "In paper 01’s bit-word interface, one indexed layer with one head returns the XOR of tokens through position i at the designated state bit. This identifies exactly which output the simulation must preserve."
+    },
+    {
+      "id": "parity-tracker",
+      "group": "Project",
+      "label": "Original construction",
+      "title": [
+        "One layer computes",
+        "every prefix XOR"
+      ],
+      "file": "TrackingNetwork",
+      "theorem": "network_parity",
+      "xy": [
+        275,
+        350
+      ],
+      "uses": [
+        "prefix-count"
+      ],
+      "summary": "One run of the advice-free, indexed transformer returns the running XOR at every position. This proves that PARITY lies within the capabilities of the architecture.",
+      "links": [
+        [
+          "PARITY construction in the atlas",
+          "../expressivity/index.html#map=tracking&panel=claim&item=new-xor"
+        ]
+      ]
+    },
+    {
+      "id": "uniform-prefix",
+      "group": "Project",
+      "label": "All-prefix result",
+      "title": [
+        "L-uniform TC⁰ for",
+        "all prefix parities"
+      ],
+      "file": "ParityUniform",
+      "theorem": "uniform_prefix_parity",
+      "xy": [
+        540,
+        55
+      ],
+      "uses": [
+        "paper01-corollary21",
+        "local-programs",
+        "bit-parity"
+      ],
+      "summary": "Apply the upper bound to the four local programs and the identified XOR bit. For every length, the generator writes one polynomial-size circuit in O(log(n + 2)) work space. Every prefix output has depth at most 52 and equals its running XOR.",
+      "links": [
+        [
+          "Prefix-products cell",
+          "../expressivity/architectures.html#direction=lower&target=xor&model=effective&output=prefix"
+        ]
+      ]
+    },
+    {
+      "id": "decision-writer",
+      "group": "Project",
+      "label": "Decision readout",
+      "title": [
+        "Generate the final-bit",
+        "circuit at every length"
+      ],
+      "file": "ParityDecision",
+      "theorem": "physical_family",
+      "xy": [
+        540,
+        185
+      ],
+      "uses": [
+        "local-programs"
+      ],
+      "summary": "A fixed log-space writer builds the circuit ending at the last token’s parity port. When the input is empty, the same writer emits a two-gate circuit for false."
+    },
+    {
+      "id": "tracker-agreement",
+      "group": "Project",
+      "label": "Model correspondence",
+      "title": [
+        "Circuit outputs agree",
+        "with the original tracker"
+      ],
+      "file": "ParityUniform",
+      "theorem": "agrees_with_tracker",
+      "xy": [
+        540,
+        322
+      ],
+      "uses": [
+        "bit-parity",
+        "parity-tracker"
+      ],
+      "summary": "Reading the designated ports of the circuit yields the same list as running the original transformer on the indexed input. This separately checks the connection between the two model representations."
+    },
+    {
+      "id": "uniform-decision",
+      "group": "Project",
+      "label": "Decision result",
+      "title": [
+        "L-uniform TC⁰",
+        "for binary PARITY"
+      ],
+      "file": "ParityDecision",
+      "theorem": "uniform_decision_parity",
+      "xy": [
+        804,
+        115
+      ],
+      "uses": [
+        "uniform-prefix",
+        "decision-writer"
+      ],
+      "summary": "Combining the prefix bounds with the final-bit writer gives a polynomial-size threshold circuit of output depth at most 52 for every length. Its last gate decides odd Hamming weight, including false on the empty string. One fixed machine generates this family in logarithmic work space.",
+      "links": [
+        [
+          "Final-product cell",
+          "../expressivity/architectures.html#direction=lower&target=xor&model=effective&output=final"
+        ]
+      ]
+    },
+    {
+      "id": "paper01-local",
+      "group": "Paper 01",
+      "label": "Lemma 1",
+      "title": [
+        "Truth-table circuits",
+        "with shared gates"
+      ],
+      "file": "SharedDNF",
+      "theorem": "lemma_one",
+      "xy": [
+        12,
+        470
+      ],
+      "summary": "A shared truth-table circuit computes any finite Boolean map in depth at most three.",
+      "uses": [],
+      "links": [
+        [
+          "Paper proof map",
+          "../expressivity/papers.html#paper=01&section=map"
+        ]
+      ]
+    },
+    {
+      "id": "paper13-local",
+      "group": "Paper 13",
+      "label": "Lemma 2",
+      "title": [
+        "All local Boolean maps",
+        "including zero outputs"
+      ],
+      "file": "LocalLookup",
+      "theorem": "local_lookup",
+      "xy": [
+        340,
+        470
+      ],
+      "summary": "The shared circuit gives the published size bound for positive output width. At width zero, use an empty circuit.",
+      "uses": [
+        "paper01-local"
+      ],
+      "links": [
+        [
+          "Paper proof map",
+          "../expressivity/papers.html#paper=13&section=map"
+        ]
+      ]
+    },
+    {
+      "id": "paper13-poly",
+      "group": "Paper 13",
+      "label": "Corollary 2.1",
+      "title": [
+        "Logarithmic inputs",
+        "polynomial-size circuits"
+      ],
+      "file": "LocalLookup",
+      "theorem": "polynomial_local_lookup",
+      "xy": [
+        680,
+        470
+      ],
+      "summary": "A logarithmic input width and affine output-width bound give one explicit polynomial size bound across lengths.",
+      "uses": [
+        "paper13-local"
+      ],
+      "links": [
+        [
+          "Paper proof map",
+          "../expressivity/papers.html#paper=13&section=map"
+        ]
+      ]
+    },
+    {
+      "id": "paper01-adder",
+      "group": "Paper 01",
+      "label": "Integer addition",
+      "title": [
+        "Exact parallel",
+        "integer addition"
+      ],
+      "file": "IntegerAdder",
+      "theorem": "sumNet_exact",
+      "xy": [
+        12,
+        575
+      ],
+      "uses": [],
+      "summary": "The threshold network adds a list of natural numbers exactly when their sum fits the output width."
+    },
+    {
+      "id": "paper13-total",
+      "group": "Paper 13",
+      "label": "Lemma 3 construction",
+      "title": [
+        "Read the sum of",
+        "bounded integers"
+      ],
+      "file": "SumSimulation",
+      "theorem": "read_total",
+      "xy": [
+        340,
+        575
+      ],
+      "uses": [
+        "paper01-adder"
+      ],
+      "summary": "Each operand has logarithmic bit length. The integer adder and local decoding compute any Boolean predicate of their sum in nonuniform constant depth and polynomial size."
+    },
+    {
+      "id": "paper13-dyadics",
+      "group": "Paper 13",
+      "label": "Lemma 3 construction",
+      "title": [
+        "Sum signed dyadics",
+        "with aligned denominators"
+      ],
+      "file": "SumSimulation",
+      "theorem": "read_dyadic_sum",
+      "xy": [
+        680,
+        575
+      ],
+      "uses": [
+        "paper13-total"
+      ],
+      "summary": "A common power-of-two denominator and a nonnegative offset reduce signed dyadic summation to bounded integer addition."
+    }
+  ]
+}

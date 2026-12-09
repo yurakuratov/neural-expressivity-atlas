@@ -1,0 +1,12 @@
+{
+  "id": "04",
+  "title": "The Illusion of State in State-Space Models",
+  "archiveStem": "04-merrill-et-al-illusion-of-state",
+  "recordUrl": "https://arxiv.org/abs/2404.08819v2",
+  "pdf": "https://arxiv.org/pdf/2404.08819v2",
+  "sourceUrl": "https://arxiv.org/src/2404.08819v2",
+  "viewer": true,
+  "version": "2404.08819v2",
+  "edition": "Conference PDF with an arXiv counterpart",
+  "mainTex": "SSM-NoStateTracking.tex"
+}

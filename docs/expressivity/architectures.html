@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Architectures · Expressivity Atlas</title>
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="architecture-bounds.css">
+<script defer src="evidence.js"></script><script defer src="maps.js"></script><script defer src="tracking.js"></script>
+<script defer src="specifications.js"></script><script defer src="architecture-recurrent.js"></script>
+<script defer src="paper-data.js"></script><script defer src="architecture-bounds.js"></script>
+</head><body>
+<header class="mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">▦</span>Expressivity Atlas</a><nav aria-label="Atlas viewers"><a href="index.html">Model grids</a><a href="architectures.html" aria-current="page">Architectures</a><a href="papers.html">Papers</a><a href="../proof-map/index.html">Global proof map</a></nav></header>
+<main id="tf-lean-bounds">
+<header class="pagehead"><h1>Sequence model classes and state tracking</h1>
+<nav aria-label="Architecture views"><a href="architecture-maps.html">Configuration maps</a> · <a href="architecture-maps.html#arch=recurrent">Recurrent networks</a> · <a href="architecture-maps.html#arch=ssm">State-space models</a> · <a href="index.html#map=tracking">Compare tasks across architectures</a> · <a href="#paper-15">Paper 15 · hard attention</a></nav></header>
+<div class="bound-selectors">
+<label>Circuit levels <select id="circuit-level"><option value="1">0–1</option><option value="2" selected>0–2</option></select></label>
+<label>CoT steps / loop repeats <select id="reasoning-budget"><option value="1">O(log n)</option><option value="2">O((log n)²)</option></select></label>
+</div>
+<div class="switch" role="group" aria-label="Inclusion direction"><button type="button" data-dir="lower">Lower · class ⊆ model</button><button type="button" data-dir="upper">Upper · model ⊆ class</button></div>
+<div class="switch" role="group" aria-label="State-tracking output"><button type="button" data-product="final">Final output</button><button type="button" data-product="prefix">All prefix outputs</button></div>
+<p><strong class="question"></strong> Class rows compare nonuniform decision languages. <em>n</em> counts original input tokens. Class rows use binary inputs. Polynomial exponents are fixed independently of <em>n</em>. At level 2 the circuit depth is O((log n)²). The step budget applies to the CoT and loop columns.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable architecture comparison"><table aria-label="Decision classes and state-tracking tasks by architecture configuration"><thead><tr>
+<th rowspan="3" class="axis">Class ↑<br>or task</th>
+<th rowspan="2" class="group" colspan="4" scope="colgroup">Recurrent networks<small>One recurrent layer<br>Fixed width per recognizer</small></th>
+<th rowspan="2" class="group cut" colspan="7" scope="colgroup">State-space models<small>Transition structure and arithmetic vary by column</small></th>
+<th id="full-attention" class="group family cut" colspan="12" scope="colgroup"><span>Full attention transformer</span></th>
+<th rowspan="2" class="group cut" colspan="2" scope="colgroup">One pass<small>Precision: O(1) bits<br>Width O(log n)</small></th>
+<th rowspan="2" class="group cut" colspan="2" scope="colgroup">One pass<small>Precision: O(log n) bits<br>Width O(log n)</small></th>
+<th rowspan="2" class="group cut" colspan="2" scope="colgroup">Discrete-token CoT<small><span data-step-bound>O(log n)</span> steps<br>Width O(nᵃ)</small></th>
+<th rowspan="2" class="group cut" colspan="2" scope="colgroup">Latent CoT<small><span data-step-bound>O(log n)</span> steps<br>Width O(nᵃ)</small></th>
+<th rowspan="2" class="group cut" colspan="2" scope="colgroup">Looped block<small><span data-step-bound>O(log n)</span> repeats<br>Width O(nᵃ)</small></th></tr>
+<tr><th id="weighted-sum-fixed" headers="full-attention" class="variant-group cut" scope="col">Normalized weighted sum<small>Precision: <b class="precision-bound">O(1)</b> bits per whole state</small></th>
+<th id="weighted-sum" headers="full-attention" class="variant-group cut" colspan="6" scope="colgroup"><span>Normalized weighted sum<small>Precision: <b class="precision-bound">O(log n)</b> bits per state</small></span></th>
+<th id="softmax-real" headers="full-attention" class="variant-group cut" scope="col">Softmax<small>Precision: exact real arithmetic</small></th>
+<th id="softmax-log-depth" headers="full-attention" class="variant-group cut" colspan="2" scope="colgroup">Causal softmax<small>O(log n) depth · fixed width per task</small></th>
+<th id="average-hard" headers="full-attention" class="variant-group cut" scope="col">Average-hard (saturated) · dyadic floats<small>Precision: <b class="precision-bound">O(log n)</b> bits per encoded value (derived)</small></th>
+<th id="unique-hard" headers="full-attention" class="variant-group cut" scope="col">Unique hard attention<small>Precision: unrestricted</small></th></tr><tr id="proof-choices"></tr></thead><tbody id="class-rows"></tbody><tbody id="task-rows"><tr><th class="task-divider" scope="rowgroup"></th></tr></tbody></table></div>
+<div class="bounds-legend"><span>＝ exact</span><span>✓ inclusion holds or task is computable</span><span>✕ excluded (subject to any printed hypothesis)</span><span>△ conditional</span><span>▧ no matching proof indexed</span></div>
+<p><small><b>Lit</b> = stated in a paper · <b>Lit → derived</b> = follows from a cited paper and the displayed deduction · <b>Searched</b> = the linked search found no theorem for these assumptions · <b>Gap</b> = no proof of this cell indexed · <b>Lean</b> = checked under the displayed hypotheses · <b>Lean · new</b> = research theorem checked in this project · <b>Lean → derived</b> = deduction using that declaration</small></p>
+<p class="scope-guide"><b>Uniformity.</b> <b>Nonuniform class</b> permits a separate circuit at each length. <b>L-uniform sim.</b> means one logspace algorithm generates the evaluation circuits. On task rows, <b>fixed model</b> uses the same parameters at every length, <b>nonuniform model</b> permits length-specific parameters, and <b>length advice</b> permits a length-specific advice string. On a gap, the label describes the setting being asked about. <a href="https://arxiv.org/html/2505.21024v1#S3.SS2">Circuit uniformity definition</a> · <a href="REFERENCES.md#search-scope">Literature search scope</a></p>
+<section class="detail" aria-live="polite"><small class="status"></small><h2 tabindex="-1"></h2><div class="both"></div><p class="argument"></p>
+<details id="guhat-encoding" hidden><summary>How the circuit proof encodes GUHAT</summary>
+<p>The model permits unrestricted precision. The proof constructs another GUHAT that accepts exactly the same inputs. At fixed depth, head count and alphabet, it can encode each activation or attention score in O(log n) bits. The circuit simulation uses this encoding. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L362">Equivalent model</a> · <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L426">Encoding bound</a></p></details>
+<p class="local"></p><div class="proof"></div><h3>Model assumptions</h3><dl class="attrs"></dl><h3>Sources and model records</h3><div class="refs"></div><div class="task-example"></div></section>
+<section id="paper-15" aria-labelledby="haf-title">
+<h2 id="haf-title">Paper 15 · What changes when hard attention breaks ties?</h2>
+<p>GUHAT selects the leftmost position with the highest score. Its input function receives the symbol, position and length including the end marker. The restricted UHAT and AHAT models use rational vectors, bilinear scores and ReLU networks. UHAT selects one maximizer and AHAT averages all maximizers. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L196">Model definitions</a> · <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity.pdf">Pinned paper</a></p>
+<p><strong>Literature evidence</strong> · These findings await local Lean proofs.</p>
+<ul>
+<li><strong>GUHAT ⊆ nonuniform AC⁰.</strong> Every language this model accepts has polynomial-size, constant-depth Boolean circuits. <a href="#direction=upper&amp;target=ac0&amp;model=track-guhat">Inspect the upper-bound cell</a> · <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L413">Theorem 1</a></li>
+<li><strong>GUHAT excludes binary PARITY, weak MAJORITY and EQUALITY.</strong> These test whether the number of ones is even, at least the number of zeros, or exactly the number of zeros, respectively. The grid translates even PARITY to the final XOR bit and distinguishes strict from weak majority. <a href="#direction=upper&amp;target=xor&amp;model=track-guhat&amp;output=final">Inspect the PARITY cell</a> · <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L489">Corollary 2</a></li>
+<li><strong>GUHAT excludes Dyck languages.</strong> This holds for every fixed number of bracket types ≥ 1 with unbounded nesting. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L496">Corollary 3</a></li>
+<li><strong>GUHAT recognizes palindromes.</strong> For every finite alphabet, two layers suffice to compare mirrored positions and detect any mismatch. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L336">Proposition 2</a></li>
+<li><strong>An equivalent GUHAT has an O(log n)-bit encoding.</strong> At fixed depth, head count and alphabet, each activation and score in the informative normal form can be encoded in logarithmically many bits. The original activation set is unrestricted. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L362">Normal form</a> · <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L426">Encoding bound</a></li>
+<li><strong>UHAT ⊊ AHAT.</strong> The paper simulates a leftmost tie-break using position-dependent score offsets. For strictness it cites languages attainable with averaging, including majority and Dyck-1, that unique hard attention excludes. <a href="../../materials/15-2204.06618v1-hard-attention-circuit-complexity/constant-depth.tex#L259">Proposition 1 and cited constructions</a></li>
+</ul>
+</section>
+</main>
+<noscript><a href="README.md">Read the atlas in Markdown</a></noscript>
+</body></html>

@@ -1,0 +1,76 @@
+name: Check and publish atlas
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    name: Lean library and downstream import
+    runs-on: ubuntu-latest
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Elan
+        run: |
+          curl --proto '=https' -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        id: dependencies
+        with:
+          path: .lake/packages
+          key: lean-linux-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-v1
+      - name: Get pinned dependencies and mathlib build cache
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: lake exe cache get Mathlib.Tactic
+      - name: Build library, inspect axioms, and compile downstream example
+        run: python3 scripts/check_lean.py
+  site:
+    name: Audit sources and test Pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify source checksums and locators, then build the site
+        run: python3 scripts/build_site.py
+      - name: Check evidence and navigation
+        run: |
+          node docs/expressivity/check_evidence.cjs
+          node docs/expressivity/check_model_cards.cjs
+          node docs/expressivity/check_architectures.cjs
+          node docs/proof-map/check_map.cjs
+          node scripts/check_site.cjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: atlas-preview
+          path: dist/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist/
+  publish:
+    name: Deploy checked commit
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [lean, site]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

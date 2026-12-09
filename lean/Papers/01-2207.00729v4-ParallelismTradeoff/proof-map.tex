@@ -1,0 +1,103 @@
+% Compile with pdflatex proof-map.tex. Sources: arXiv:2207.00729v4, sections 5-7 and A,
+% and the declaration links in RESULTS.md (2026-12-05).
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesans}
+\usepackage{fix-cm}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{slate}{HTML}{41596E}
+\definecolor{linec}{HTML}{C7D3DC}
+\definecolor{paperbg}{HTML}{EFF3F7}
+\definecolor{issue}{HTML}{A43623}
+\definecolor{issuebg}{HTML}{FCEDE8}
+\definecolor{alt}{HTML}{006B60}
+\definecolor{altbg}{HTML}{E1F4EE}
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\putat}[3]{\node[anchor=west,align=left,inner sep=0] at (#1,#2) {#3};}
+\newcommand{\heading}[3]{%
+  \draw[linec] (.8,#1) -- (27.2,#1);
+  \putat{.8}{#1+.54}{\sz{16}{18}\bfseries #2}
+  \node[anchor=east,inner sep=0,text=slate] at (27.2,#1+.54) {#3};}
+\newcommand{\entry}[7]{%
+  \node[box,fill=#4,minimum height=1.62cm] (#1) at (#2,#3)
+  {{\color{#5}\sz{13.3}{14}\bfseries #6}\\[2pt]#7};}
+\newcommand{\verified}{\textcolor{alt}{\ensuremath{\checkmark}}}
+\newcommand{\ok}[5]{\entry{#1}{#2}{#3}{paperbg}{ink}{\verified\ #4}{#5}}
+\newcommand{\bad}[5]{\entry{#1}{#2}{#3}{issuebg}{issue}{\(\boldsymbol{\times}\) #4}{#5}}
+\newcommand{\newproof}[5]{\entry{#1}{#2}{#3}{altbg}{alt}{\verified\ #4}{#5}}
+\newcommand{\TC}{\ensuremath{\mathrm{TC}^{0}}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=-1cm,text=ink,font=\sz{11.2}{12.6},
+  box/.style={align=center,rounded corners=4pt,inner sep=2pt,outer sep=0,
+    text width=5.25cm,minimum width=5.4cm},
+  link/.style={-{Stealth[length=2.3mm,width=2mm]},line width=1.15pt,
+    draw=slate,rounded corners=4pt,shorten >=1pt},
+  reuse/.style={link,dash pattern=on 0pt off 3.3pt,line cap=round},
+  gap/.style={link,draw=issue,dash pattern=on 4pt off 2.8pt},
+  lean/.style={link,draw=alt,line width=1.7pt}]
+\path[use as bounding box] (0,0) rectangle (28,25.25);
+\putat{.8}{.91}{\sz{24}{26}\bfseries The Parallelism Tradeoff \enspace{\color{linec}\textbar}\enspace Proof dependencies}
+\node[anchor=east,inner sep=0,align=right,text=slate] at (27.2,.95)
+  {Merrill \& Sabharwal \enspace arXiv:2207.00729v4\\Lean proof status \enspace 5 December 2026};
+\putat{.8}{1.79}{\sz{12}{14}Arrows point to the proof that uses each result.}
+\putat{10.35}{1.79}{\sz{12}{14}\verified\ Proved in Lean under the stated assumptions}
+\putat{21.1}{1.79}{\sz{12}{14}{\color{issue}$\boldsymbol{\times}$} Checked counterexample}
+\draw[link] (.8,2.61)--(1.9,2.61); \putat{2.07}{2.61}{Paper dependency}
+\draw[reuse] (6.62,2.61)--(7.72,2.61); \putat{7.89}{2.61}{Paper reuses a construction}
+\draw[gap] (14.15,2.61)--(15.25,2.61); \putat{15.42}{2.61}{Paper uses a disputed lemma}
+\draw[lean] (22.1,2.61)--(23.2,2.61); \putat{23.37}{2.61}{Alternative Lean proof}
+
+\heading{3.17}{Circuits simulate transformers}{Sections 5--6 and Appendix A}
+\ok{l1}{3.5}{5.18}{Lemma 1}{Depth-3 circuit from a truth table}
+\ok{t1}{17.5}{5.18}{Theorem 1}{Non-uniform circuit simulation}
+\ok{c1}{24.5}{5.18}{Corollary 1.1}{Non-uniform \TC{} upper bound}
+\ok{l5}{10.5}{7.47}{Lemma 5}{Uniform circuits for sums\\of log-precision numbers}
+\bad{l2}{10.5}{9.76}{Lemma 2}{One generator for every\\input-width constant}
+\ok{t2}{17.5}{9.76}{Theorem 2}{Logspace-uniform simulation}
+\ok{c2}{24.5}{9.76}{Corollary 2.1}{Uniform \TC{} upper bound}
+\newproof{whole}{10.5}{12.05}{Circuit generator}{One machine emits the full\\circuit for a fixed architecture}
+\draw[link] (l1.east)--(t1.west);
+\draw[link] (5.45,5.99) |- (l5.west);
+\draw[reuse] (l1.south) |- (l2.west);
+\draw[link] (l5.east) -| (15.65,5.99);
+\draw[link] (l5.east) -| (15.65,8.95);
+\draw[reuse] (t1.south)--(t2.north);
+\draw[link] (t1.east)--(c1.west);
+\draw[link] (t2.east)--(c2.west);
+\draw[gap] (l2.east)--(t2.west);
+\draw[lean] (whole.east) -| (t2.south);
+\putat{.8}{12.05}{{\bfseries \verified\ Corrected Lemma 2}\\Fix the width constant before\\choosing the generator.}
+\putat{19.25}{7.47}{{\bfseries Lemma 5}\\We verified the paper's construction in Lean\\for fixed precision and operand-count rules.}
+\putat{19.25}{12.05}{{\bfseries Scope of the simulation}\\Lean uses signed-magnitude numbers and, for\\Theorem 2, fixed precision rules and algorithms.}
+
+\heading{13.47}{Transformers evaluate circuits}{Section 7}
+\node[box,fill=issuebg,minimum height=5.43cm] (l3) at (3.5,17.31)
+  {{\color{issue}\sz{13.3}{14}\bfseries $\boldsymbol{\times}$ Lemma 3}\\[2pt]
+  {\bfseries Saturated dot products}\\
+  Keys with the highest score\\share attention equally.\\[5pt]
+  Floats cannot encode $1/9$\\exactly. With exact rationals\\and fixed-width binary\\thresholds, depth one fails.\\[5pt]
+  The rounded-position case\\remains unresolved.};
+\newproof{prefix}{10.5}{15.4}{Prefix evaluator}{Example head selects $[0,i)$.\\Score $1$ inside, $0$ outside.}
+\ok{t3}{17.5}{15.4}{Theorem 3}{Evaluate depth-$d$ circuits\\in $2d$ transformer layers}
+\ok{c31}{24.5}{15.4}{Corollary 3.1}{Follow depth-$d$ \TC{} circuit\\instructions in $2d$ layers}
+\newproof{grid}{10.5}{19.22}{Advice evaluator}{Example head selects $[L,R)$.\\Score $1$ inside, $0$ outside.}
+\ok{c32}{17.5}{19.22}{Corollary 3.2}{Non-uniform $\mathrm{TC}^{0}\subseteq\mathrm{T/poly}$\\for simple threshold circuits}
+\draw[gap] (l3.east) -| (t3.south);
+\draw[gap] (l3.east) -| (c32.north);
+\draw[lean] (prefix.east)--(t3.west);
+\draw[link] (t3.east)--(c31.west);
+\draw[lean] (grid.east)--(c32.west);
+\putat{21.8}{18.25}{{\color{alt}\bfseries Shared attention rule (\S4)}\\Both examples use the same Lean\\function to normalize 0/1 scores.\\The prefix ends at query position $i$.\\The advice query sets both bounds.}
+\putat{21.8}{19.98}{The advice proof bypasses Theorem 3\\and uses at most $2(d+2)$ layers.}
+
+\heading{20.69}{Accuracy of float conversion}{Appendix A}
+\bad{l4}{3.5}{22.67}{Lemma 4}{Error bound with the\\printed numeric range}
+\putat{7.12}{22.67}{{\color{issue}\bfseries Counterexample}\\At field width 4, the relative error\\is $7/8$, above the claimed $1/4$.}
+\putat{14.12}{22.67}{{\bfseries \verified\ Corrected Lemma 4}\\Reserve one sign bit. The bound\\holds for field widths $q\geq 2$.}
+\draw[linec] (.8,24.0)--(27.2,24.0);
+\putat{.8}{24.62}{\color{slate}Lean verifies nine numbered results and the corrected versions of Lemmas 2 and 4.}
+\node[anchor=east,inner sep=0,text=slate] at (27.2,24.62) {Proofs and assumptions linked in \texttt{RESULTS.md}};
+\end{tikzpicture}
+\end{document}

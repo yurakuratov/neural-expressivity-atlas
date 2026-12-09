@@ -1,0 +1,12 @@
+{
+  "id": "60",
+  "title": "Limitations of Autoregressive Models and Their Alternatives",
+  "archiveStem": "60-2010.11939v3-autoregressive-limitations",
+  "recordUrl": "https://arxiv.org/abs/2010.11939v3",
+  "pdf": "https://arxiv.org/pdf/2010.11939v3",
+  "sourceUrl": "https://arxiv.org/src/2010.11939v3",
+  "viewer": true,
+  "version": "2010.11939v3",
+  "edition": "Pinned primary source for the Strobl survey prose",
+  "mainTex": "modelcapacity.tex"
+}

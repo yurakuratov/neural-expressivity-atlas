@@ -1,0 +1,6 @@
+{
+  "id": "indexed-xor",
+  "title": "One-layer indexed PARITY tracker",
+  "family": "Transformer",
+  "variant": "indexed-xor"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "05",
+  "title": "Sequential Neural Networks as Automata",
+  "archiveStem": "05-merrill-sequential-neural-networks-as-automata",
+  "recordUrl": "https://arxiv.org/abs/1906.01615v2",
+  "pdf": "https://arxiv.org/pdf/1906.01615v2",
+  "sourceUrl": "https://arxiv.org/src/1906.01615v2",
+  "viewer": true,
+  "version": "1906.01615v2",
+  "edition": "Conference PDF with an arXiv counterpart",
+  "mainTex": "acl2019.tex"
+}

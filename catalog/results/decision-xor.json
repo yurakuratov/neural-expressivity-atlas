@@ -1,0 +1,25 @@
+{
+  "id": "decision-xor",
+  "title": "Reading the final parity bit",
+  "kind": "Construction",
+  "claim": "For every finite bit word, a single-output, logspace-uniform threshold circuit of polynomial size and depth at most 52 decides whether the number of ones is odd.",
+  "correspondence": "For positive lengths the writer stops at the last token’s parity port. At length zero it writes a two-gate circuit returning false.",
+  "setups": [
+    "indexed-xor"
+  ],
+  "tasks": [
+    "final-parity"
+  ],
+  "module": "Research.ParityDecision",
+  "declaration": "Research.ParityDecision.uniform_decision_parity",
+  "uses": [
+    "prefix-xor"
+  ],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "reviewers": [],
+  "authors": [
+    "Neural Expressivity Atlas contributors"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "61",
+  "title": "RNNs can generate bounded hierarchical languages with optimal memory",
+  "archiveStem": "61-2010.07515v1-bounded-hierarchies-rnns",
+  "recordUrl": "https://arxiv.org/abs/2010.07515v1",
+  "pdf": "https://arxiv.org/pdf/2010.07515v1",
+  "sourceUrl": "https://arxiv.org/src/2010.07515v1",
+  "viewer": true,
+  "version": "2010.07515v1",
+  "edition": "Pinned primary source for the Strobl survey prose",
+  "mainTex": "emnlp2020.tex"
+}

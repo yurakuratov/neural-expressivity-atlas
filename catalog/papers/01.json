@@ -1,0 +1,16 @@
+{
+  "id": "01",
+  "title": "The Parallelism Tradeoff: Limitations of Log-Precision Transformers",
+  "archiveStem": "01-2207.00729v4-sabharwal-parallelism-tradeoff",
+  "recordUrl": "https://arxiv.org/abs/2207.00729v4",
+  "pdf": "https://arxiv.org/pdf/2207.00729v4",
+  "sourceUrl": "https://arxiv.org/src/2207.00729v4",
+  "viewer": true,
+  "version": "2207.00729v4",
+  "edition": "Version printed on the PDF",
+  "auditSources": {
+    "LogPrecUnifTC0.tex": "26ec0ffdbf415ee0aea79003c297a21f8e2c3aa47430de385d9495523183fae4",
+    "appendix.tex": "55ffdcd2f8de0164ca83f8bc000859195c729a4cf0dcb1413d6817e6201f256e"
+  },
+  "mainTex": "LogPrecUnifTC0.tex"
+}

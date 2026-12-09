@@ -1,0 +1,1151 @@
+{
+  "format": "source-map",
+  "sources": [
+    "SatAttnTC0-v2.tex",
+    "appendix.tex"
+  ],
+  "mapSize": [
+    28,
+    25.25
+  ],
+  "bands": [
+    [
+      3.17,
+      "Rational and time-bounded recognition",
+      "Section 4 and Appendix C"
+    ],
+    [
+      8.73,
+      "Beyond constant-depth Boolean circuits",
+      "Section 5"
+    ],
+    [
+      12.21,
+      "Dyadic representation size",
+      "Section 6"
+    ],
+    [
+      17.45,
+      "Threshold circuit simulation",
+      "Section 7"
+    ]
+  ],
+  "results": [
+    {
+      "id": "theorem-1",
+      "name": "Theorem 1",
+      "title": "Rational universality",
+      "box": [
+        10.5,
+        5.17
+      ],
+      "at": [
+        0,
+        412
+      ],
+      "verdict": "proved",
+      "claim": "Every binary language has a size-preserving saturated transformer over exact rationals.",
+      "argument": "The decoder uses the denominator of a sum. The model takes an average. An all-zero token has the same embedding at every position.",
+      "remaining": "",
+      "refs": [
+        "prime_decoder_collision",
+        "false_prime_in_average",
+        "prime_embedding_bits",
+        "length_aware_injective",
+        "rational_universality"
+      ],
+      "lean": "The proof establishes rational universality with a second embedding coordinate marking the first position. Its mean gives 1/n. A divisibility argument recovers each bit and a polynomial bound on the position primes makes the embedding size-preserving. A two-valued activation may be uncomputable. The empty word has a separate decision convention.",
+      "alternative": "rational-repair"
+    },
+    {
+      "id": "theorem-2",
+      "name": "Theorem 2",
+      "title": "Time-bounded recognition",
+      "box": [
+        10.5,
+        7.43,
+        1.96
+      ],
+      "at": [
+        0,
+        445
+      ],
+      "verdict": "counterexample",
+      "claim": "The informal statement identifies the model with TIME(T) for T(m) ≥ m over rationals or dyadics.",
+      "argument": "Appendix C states the upper inclusion formally. Line 64 charges each local call against its own input length and asserts a time bound on the original word. A two-layer rational construction refutes that inference at a quadratic clock. Lines 67–102 separately propose a positional decoder for the reverse inclusion.",
+      "remaining": "For both datatypes the quadratic upper inclusion fails and the quadratic reverse inclusion holds. The reverse inclusion for every permitted time bound remains unresolved.",
+      "refs": [
+        "theorem2_quadratic_counterexample",
+        "cubic_rational_ahat",
+        "rational_decoder_time",
+        "field_expand_time",
+        "rational_numerator_fails",
+        "dyadic_rescaling_fails",
+        "undo_dyadic_scale",
+        "decode_rational_average",
+        "decode_truncated_average",
+        "explicit_embeddings_not_linear",
+        "scale_head_at_six",
+        "recognized_outside_quadratic",
+        "local_preimage_quadratic",
+        "padded_bit_machine",
+        "theorem2_dyadic_counterexample",
+        "quadratic_dyadic_ahat"
+      ],
+      "also": [
+        [
+          1,
+          51,
+          56
+        ],
+        [
+          1,
+          64
+        ],
+        [
+          1,
+          79,
+          84
+        ],
+        [
+          1,
+          89
+        ],
+        [
+          1,
+          93
+        ],
+        [
+          1,
+          102
+        ]
+      ],
+      "lean": "Lean exhibits a language outside deterministic quadratic time recognized by a two-layer, width-three transformer over exact rationals. Its one-based binary position embedding runs in O(i + 1), and each score and activation has a certified quadratic bound on its own encoded input. The native time-hierarchy theorem separates the recognized language from DTIME(n²). A separate four-coordinate construction gives the same strict containment for dyadic floats at the quadratic clock.",
+      "mapScope": "Rationals, T(m) = m²",
+      "directions": [
+        {
+          "name": "AHAT(D,T) ⊆ TIME(T)",
+          "mapRelation": "AHAT ⊆ TIME",
+          "mapVerdict": "counterexample",
+          "proof": "theorem2_quadratic_counterexample",
+          "at": [
+            1,
+            64
+          ],
+          "status": "Refuted over ℚ at T(m) = m² · Lean",
+          "text": "With exact rationals, two layers and one saturated head per layer recognize every cubic-time binary language. The first layer writes an integer with n² + 1 numerator bits at the last position. The second receives that integer and can run a cubic-time decider within its local quadratic budget. The deterministic time hierarchy supplies a language outside quadratic time in the original length n."
+        },
+        {
+          "name": "TIME(T) ⊆ AHAT(D,T)",
+          "mapRelation": "TIME ⊆ AHAT",
+          "mapVerdict": "proved",
+          "proof": "cubic_rational_ahat",
+          "at": [
+            1,
+            102
+          ],
+          "status": "Lean for ℚ at m² · general case partial",
+          "text": "Over ℚ with T(m) = m² the two-layer construction covers every cubic-time language, hence every quadratic-time language. The published reverse inclusion for arbitrary permitted clocks still needs a timed construction. Its printed third head returns 6 where it calls for 8 at length six."
+        }
+      ],
+      "related": [
+        "resource-decoder",
+        "quadratic-clock",
+        "theorem-2-dyadic"
+      ],
+      "analysisFile": "QuadraticClock.md",
+      "claims": [
+        "r13-quadratic",
+        "r13-cubic"
+      ]
+    },
+    {
+      "id": "theorem-3",
+      "name": "Theorem 3",
+      "title": "A language outside AC⁰",
+      "box": [
+        10.5,
+        10.75
+      ],
+      "at": [
+        0,
+        498
+      ],
+      "verdict": "proved",
+      "claim": "AHAT over dyadics is not contained in nonuniform AC⁰.",
+      "argument": "Strict majority is a witness. Recognition and the lower bound on Boolean circuits are distinct premises.",
+      "remaining": "",
+      "refs": [
+        "one_layer_not_subset_AC0"
+      ],
+      "lean": "Lean 4.37.0-rc1 with CSLib Frontier proves the stronger separation already for the one-layer binary-value subfamily. It imports the paper’s one-head strict-majority construction. Negating every input and the output translates strict to tie-accepting majority, including length zero."
+    },
+    {
+      "id": "lemma-1",
+      "name": "Lemma 1",
+      "title": "Size of a dyadic sum",
+      "box": [
+        3.5,
+        14.25
+      ],
+      "at": [
+        0,
+        631
+      ],
+      "verdict": "proved",
+      "claim": "For n ≥ 1 dyadics of encoded size ≤ z, the encoded sum has size ≤ 4cz + 2 log₂ n + 1 for a constant c.",
+      "argument": "Align denominators to the largest power of two. Bound the absolute numerator before reducing the fraction.",
+      "remaining": "",
+      "refs": [
+        "aligned_exact",
+        "lemma_one_dyadic_sum"
+      ],
+      "lean": "For any nonempty list, align each signed numerator to the largest denominator. With canonical output reduction, c = 2 works for all input bounds z and all lengths, with the logarithm rounded down."
+    },
+    {
+      "id": "theorem-4",
+      "name": "Theorem 4",
+      "title": "Published layer-size bound",
+      "box": [
+        10.5,
+        14.25
+      ],
+      "at": [
+        0,
+        694
+      ],
+      "verdict": "counterexample",
+      "claim": "Every position in every fixed layer uses O(log n) bits under size-preserving local maps and elementwise-size-preserving attention.",
+      "argument": "The induction needs one bound across sequence lengths and positions. Definition 9 describes a coordinate function for fixed n and i.",
+      "remaining": "",
+      "refs": [
+        "distribution_mass",
+        "coordinate_size_preserving",
+        "coordinate_head_value",
+        "no_uniform_coordinate_bound",
+        "bounded_layers"
+      ],
+      "lean": "Under a fixed-length, fixed-coordinate reading of Definition 9, a score-independent normalized attention rule gives its first position mass 2⁻ⁿ. Each coordinate is a constant map for fixed n. A one-hot positional value exposes that coefficient, whose explicit denominator needs n+1 bits, exceeding every common logarithmic bound. The corrected induction requires a weight-size estimate uniform in n, scores and positions.",
+      "correction": [
+        "bounded_layers"
+      ],
+      "repair": "For each score-width constant K, require one weight-width constant W valid at all lengths and positions. For every fixed finite layer stack, logarithmic input widths then imply logarithmic output widths. This includes an additive O(log n) contribution from the number of ties.",
+      "related": [
+        "corrected-theorem-4"
+      ]
+    },
+    {
+      "id": "corollary-4-1",
+      "name": "Corollary 4.1",
+      "title": "Saturated representation size",
+      "box": [
+        17.5,
+        16.35
+      ],
+      "at": [
+        0,
+        725
+      ],
+      "verdict": "proved",
+      "claim": "Every position in a fixed saturated dyadic transformer with size-preserving local functions has size O(log n).",
+      "argument": "The printed argument invokes Theorem 4. With equal scores the reciprocal of the tie count depends on n even when each input coordinate is fixed.",
+      "remaining": "",
+      "refs": [
+        "layer_representation_size",
+        "saturated_weight_bound",
+        "saturated_layers"
+      ],
+      "lean": "For every model with a fixed token width, embedding coefficient, state dimension, head count and finite layer stack, one coefficient bounds every position and coordinate by C(⌊log₂ n⌋+2) bits. The estimate applies to every layer prefix.",
+      "alternative": "size-repair"
+    },
+    {
+      "id": "lemma-2",
+      "name": "Lemma 2",
+      "title": "Local lookup circuit",
+      "box": [
+        3.5,
+        19.65
+      ],
+      "at": [
+        0,
+        751
+      ],
+      "verdict": "proved",
+      "claim": "Every c-bit to d-bit function has a Boolean circuit of depth at most three and size at most d(2^c+c+1).",
+      "argument": "The appendix builds one DNF per output. Zero output bits require an empty circuit.",
+      "remaining": "",
+      "refs": [
+        "local_lookup"
+      ],
+      "also": [
+        [
+          1,
+          109
+        ]
+      ],
+      "lean": "For every pair of natural widths and every function on those words, the same circuit evaluates the function, has depth ≤ 3 and satisfies the printed gate bound. Zero outputs use zero gates."
+    },
+    {
+      "id": "corollary-2-1",
+      "name": "Corollary 2.1",
+      "title": "Polynomial local lookup",
+      "box": [
+        10.5,
+        19.65
+      ],
+      "at": [
+        0,
+        755
+      ],
+      "verdict": "proved",
+      "claim": "A size-preserving map on at most c log₂ n input bits has a polynomial-size depth-three Boolean circuit.",
+      "argument": "Bound the number of input patterns and the output width; the circuit may depend on n.",
+      "remaining": "",
+      "refs": [
+        "polynomial_local_lookup"
+      ],
+      "lean": "For encoded widths k(n) ≤ c⌊log₂ n⌋ and m(n) ≤ a k(n)+b the circuit has depth ≤ 3 and a single explicit polynomial gate bound for all n. Local maps may vary with length."
+    },
+    {
+      "id": "lemma-3",
+      "name": "Lemma 3",
+      "title": "Dyadic summation circuit",
+      "box": [
+        17.5,
+        19.65
+      ],
+      "at": [
+        0,
+        760
+      ],
+      "verdict": "proved",
+      "claim": "A polynomial-size constant-depth threshold circuit computes the sum of n dyadics of O(log n) bits each.",
+      "argument": "The first maximum comparison in print compares qⱼ to itself. The intended comparison selects a largest denominator. The proof then aligns, sums and reduces.",
+      "remaining": "",
+      "refs": [
+        "dyadic_sum_nonuniform_tc0",
+        "sum_output_decodes",
+        "read_total",
+        "read_dyadic_sum"
+      ],
+      "lean": "A threshold circuit computes both fields of a reduced exact sum using a fixed logarithmic output width. Padding the two signed fields permits a separate local decoder for the input encoding. A common denominator, nonnegative bias and paper 01’s integer adder handle signed sums."
+    },
+    {
+      "id": "theorem-5",
+      "name": "Theorem 5",
+      "title": "Nonuniform TC⁰ upper bound",
+      "box": [
+        24.5,
+        19.65
+      ],
+      "at": [
+        0,
+        773
+      ],
+      "verdict": "proved",
+      "claim": "AHAT over dyadics with size-preserving local maps is contained in nonuniform TC⁰.",
+      "argument": "Compute all pairwise scores, identify all maximizing indices, add their values, count ties, scale by the approximate reciprocal and apply the local activation and readout.",
+      "remaining": "",
+      "refs": [
+        "saturated_nonuniform_tc0",
+        "read_weights",
+        "block_data"
+      ],
+      "claims": [
+        "r13"
+      ],
+      "lean": "Each fixed model with finite depth, heads and state width, fixed-width token encoding and size-preserving local maps has a nonuniform threshold circuit family. One polynomial and one constant depth work across all lengths. Scores are compared exactly, every maximizer contributes, and division uses the paper’s truncated reciprocal. The first-position readout can be any local Boolean test, including an affine threshold. The length-zero branch has an explicit decision."
+    }
+  ],
+  "constructions": [
+    {
+      "id": "prime",
+      "name": "Prime encoding",
+      "title": "Reciprocal of a position prime",
+      "at": [
+        0,
+        416
+      ],
+      "box": [
+        3.5,
+        5.17
+      ],
+      "claim": "Encode a one at position i as 1/pᵢ and a zero as 0. The printed decoder tests denominator divisibility.",
+      "status": "obstruction",
+      "refs": [
+        "prime_decoder_collision",
+        "false_prime_in_average"
+      ]
+    },
+    {
+      "id": "time-encoding",
+      "name": "Positional encoding",
+      "title": "Power-of-two positions",
+      "at": [
+        1,
+        68
+      ],
+      "box": [
+        3.5,
+        7.43
+      ],
+      "claim": "The appendix stores the bit at position i with weight 2^(i−1). Two auxiliary heads aim to recover n and 2^|n|. For a six-token word, three positions tie in the third head and truncated dyadic averaging returns 6 where line 83 of the appendix source requires 8.",
+      "status": "obstruction",
+      "refs": [
+        "rational_numerator_fails",
+        "dyadic_rescaling_fails",
+        "scale_head_at_six"
+      ]
+    },
+    {
+      "id": "majority",
+      "name": "One uniform head",
+      "title": "Strict binary majority",
+      "at": [
+        0,
+        507
+      ],
+      "box": [
+        3.5,
+        10.75
+      ],
+      "claim": "One-hot token values and constant scores apply a common positive dyadic factor to both counts. Compare the two coordinates at the first position.",
+      "status": "proved",
+      "refs": [
+        "reciprocal_positive",
+        "majority_common_scale",
+        "one_head_strict_majority"
+      ],
+      "claims": [
+        "sat-majority"
+      ],
+      "lean": "Fixed one-head, one-layer model. All maximizers contribute one-hot values with the same positive truncated reciprocal. The affine readout at position one rejects ties and the empty word.",
+      "remaining": ""
+    },
+    {
+      "id": "hardness",
+      "name": "Circuit lower bound",
+      "title": "MAJORITY outside AC⁰",
+      "at": [
+        0,
+        479
+      ],
+      "box": [
+        17.5,
+        10.75
+      ],
+      "claim": "CSLib Frontier proves tie-accepting MAJORITY lies outside nonuniform AC⁰. The separation proof transfers that theorem to strict MAJORITY by negating every input bit and the output.",
+      "status": "proved",
+      "refs": [
+        "strict_outside"
+      ],
+      "links": [
+        [
+          "CSLib Frontier · majority_notMem_AC0 at the pinned revision",
+          "https://github.com/cslib-community/cslib-frontier/blob/15add5fb895eaf6d4ea9b52deb5c29f37a4d0e98/CslibFrontier/Computability/Circuit/Boolean/Majority.lean#L223"
+        ]
+      ]
+    },
+    {
+      "id": "rational-repair",
+      "name": "Length-aware encoding",
+      "title": "One marked position",
+      "box": [
+        17.5,
+        5.17
+      ],
+      "at": [
+        0,
+        430
+      ],
+      "claim": "The proof establishes rational universality with a second embedding coordinate marking the first position. Its mean gives 1/n. A divisibility argument recovers each bit and a polynomial bound on the position primes makes the embedding size-preserving. A two-valued activation may be uncomputable. The empty word has a separate decision convention.",
+      "status": "proved",
+      "refs": [
+        "rational_universality",
+        "length_aware_injective",
+        "prime_embedding_bits"
+      ],
+      "mapLabel": "Length marker"
+    },
+    {
+      "id": "resource-decoder",
+      "name": "Repaired decoder",
+      "title": "Recover all n input bits",
+      "box": [
+        24.5,
+        5.17
+      ],
+      "at": [
+        1,
+        86
+      ],
+      "claim": "Over either datatype, both fields of the reduced average and the true length suffice to recover all n input bits under the specified normalization. Running time remains a separate obligation.",
+      "status": "proved",
+      "refs": [
+        "decode_rational_average",
+        "decode_truncated_average"
+      ]
+    },
+    {
+      "id": "corrected-theorem-4",
+      "name": "Corrected Theorem 4",
+      "title": "O(log n) weights imply O(log n) layer values",
+      "box": [
+        10.5,
+        16.35
+      ],
+      "at": [
+        0,
+        713
+      ],
+      "status": "proved",
+      "claim": "Fix a finite stack of dyadic transformer layers with size-preserving local operations. For every score-size constant, assume one weight-size constant works across all lengths, positions and scores satisfying that score bound. Then O(log n)-bit input states give O(log n)-bit states after the stack. Applying this to each prefix gives the bound at every layer. The linked paper passage is the step that needs the stronger hypothesis.",
+      "refs": [
+        "bounded_layers"
+      ],
+      "related": [
+        "theorem-4"
+      ]
+    },
+    {
+      "id": "size-repair",
+      "name": "Saturated weights",
+      "title": "Tie counts give O(log n)-bit weights",
+      "box": [
+        24.5,
+        16.35
+      ],
+      "at": [
+        0,
+        729
+      ],
+      "claim": "The positive tie count is at most n. Both explicit fields of the truncated reciprocal have O(log n) bits, independently of the sizes of the scores. This verifies the strengthened induction premise for saturated attention.",
+      "status": "proved",
+      "refs": [
+        "saturated_weight_bound"
+      ]
+    },
+    {
+      "id": "integer-adder",
+      "name": "Signed sum construction",
+      "title": "Bias, add and remove the bias",
+      "box": [
+        17.5,
+        22.12
+      ],
+      "at": [
+        0,
+        768
+      ],
+      "claim": "Scale to a common power-of-two denominator. A nonnegative offset lets paper 01’s integer adder compute the signed sum exactly; remove the offset before reducing the output fraction.",
+      "status": "proved",
+      "refs": [
+        "read_total",
+        "read_dyadic_sum"
+      ],
+      "mapLabel": "Signed dyadic sum"
+    },
+    {
+      "id": "quadratic-clock",
+      "name": "Quadratic local clock",
+      "title": "Language outside quadratic time",
+      "at": [
+        1,
+        64
+      ],
+      "box": [
+        24.5,
+        7.43
+      ],
+      "status": "proved",
+      "claim": "Checked counterexample. Each of the three rational coordinates has a sign followed by interleaved magnitude and denominator bits. The embedding, field writer, total guarded decoder, and both complete layers have native multitape certificates. The resulting language exceeds quadratic time in the original input length.",
+      "refs": [
+        "theorem2_quadratic_counterexample",
+        "selected_state",
+        "selected_carrier_width",
+        "expand_width",
+        "decode_selected",
+        "decoder_budget",
+        "decider_clock",
+        "decision_eq",
+        "local_preimage_quadratic",
+        "padded_bit_machine",
+        "recognized_outside_quadratic",
+        "field_numerator_time",
+        "field_denominator_time",
+        "field_power_time",
+        "field_expand_time",
+        "field_multiply_time",
+        "field_unscale_time",
+        "field_word_length",
+        "field_bit_length_time",
+        "carrier_input_length",
+        "rational_embedding_time",
+        "rational_decoder_time",
+        "rational_first_activation_time",
+        "rational_last_activation_time",
+        "cubic_rational_ahat"
+      ],
+      "related": [
+        "theorem-2"
+      ],
+      "analysisFile": "QuadraticClock.md",
+      "claims": [
+        "r13-quadratic",
+        "r13-cubic"
+      ]
+    },
+    {
+      "id": "theorem-2-dyadic",
+      "name": "Theorem 2 · dyadic floats",
+      "mapLabel": "Theorem 2",
+      "mapScope": "Dyadics, T(m) = m²",
+      "title": "Time-bounded recognition over dyadic floats",
+      "box": [
+        17.5,
+        7.43,
+        1.96
+      ],
+      "at": [
+        1,
+        51
+      ],
+      "also": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          39
+        ],
+        [
+          1,
+          64
+        ],
+        [
+          1,
+          93
+        ]
+      ],
+      "status": "counterexample",
+      "claim": "The dyadic specialization of the published equality uses the truncated reciprocal for saturated attention. Two full layers, one head per layer and four dyadic coordinates suffice to refute the upper direction at a quadratic local clock.",
+      "refs": [
+        "theorem2_dyadic_counterexample",
+        "quadratic_dyadic_ahat",
+        "cubic_dyadic_ahat",
+        "read_selected",
+        "unit_weight",
+        "head_dyadic",
+        "read_word_time"
+      ],
+      "related": [
+        "theorem-2",
+        "quadratic-clock"
+      ],
+      "claims": [
+        "r13-f-quadratic",
+        "r13-f-cubic"
+      ],
+      "remaining": "The reverse inclusion for arbitrary permitted clocks over dyadics remains unresolved.",
+      "directions": [
+        {
+          "name": "AHAT(𝔽,T) ⊆ TIME(T)",
+          "mapRelation": "AHAT ⊆ TIME",
+          "mapVerdict": "counterexample",
+          "proof": "theorem2_dyadic_counterexample",
+          "at": [
+            1,
+            64
+          ],
+          "status": "Refuted over dyadics at T(m) = m² · Lean",
+          "text": "The local input can contain an integer with n² + 1 numerator bits. The deterministic time hierarchy gives a recognized binary language outside quadratic time on the original word."
+        },
+        {
+          "name": "TIME(T) ⊆ AHAT(𝔽,T)",
+          "mapRelation": "TIME ⊆ AHAT",
+          "mapVerdict": "proved",
+          "proof": "quadratic_dyadic_ahat",
+          "at": [
+            1,
+            93
+          ],
+          "status": "Proved over dyadics at T(m) = m² · Lean",
+          "text": "The uniform head pools both the encoded bits and their common dyadic scale. The final position keeps the original length independently in the width of a residual field. The guarded decoder recovers every bit, including trailing zeros, and runs any cubic-time decider within its quadratic local budget."
+        }
+      ],
+      "links": [
+        [
+          "Dyadic construction and decoder budget",
+          "../../lean/Papers/13-2106.16213v3-SaturatedTransformers/QuadraticClock.md#dyadic-floats"
+        ]
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "start": "prime",
+      "end": "theorem-1",
+      "kind": "disputed",
+      "at": [
+        0,
+        430
+      ],
+      "via": []
+    },
+    {
+      "start": "time-encoding",
+      "end": "theorem-2",
+      "kind": "disputed",
+      "at": [
+        1,
+        79
+      ],
+      "via": []
+    },
+    {
+      "start": "majority",
+      "end": "theorem-3",
+      "kind": "uses",
+      "at": [
+        0,
+        507
+      ],
+      "via": []
+    },
+    {
+      "start": "hardness",
+      "end": "theorem-3",
+      "kind": "uses",
+      "at": [
+        0,
+        479
+      ],
+      "via": []
+    },
+    {
+      "start": "lemma-1",
+      "end": "theorem-4",
+      "kind": "uses",
+      "at": [
+        0,
+        714
+      ],
+      "via": []
+    },
+    {
+      "start": "theorem-4",
+      "end": "corollary-4-1",
+      "kind": "disputed",
+      "at": [
+        0,
+        729
+      ],
+      "via": [
+        [
+          17.5,
+          14.25
+        ]
+      ]
+    },
+    {
+      "start": "lemma-2",
+      "end": "corollary-2-1",
+      "kind": "uses",
+      "at": [
+        0,
+        754
+      ],
+      "via": []
+    },
+    {
+      "start": "corollary-2-1",
+      "end": "lemma-3",
+      "kind": "uses",
+      "at": [
+        0,
+        768
+      ],
+      "via": []
+    },
+    {
+      "start": "corollary-2-1",
+      "end": "theorem-5",
+      "kind": "uses",
+      "at": [
+        0,
+        788
+      ],
+      "via": [
+        [
+          10.5,
+          18.63
+        ],
+        [
+          22.9,
+          18.63
+        ]
+      ],
+      "endSide": "north"
+    },
+    {
+      "start": "lemma-3",
+      "end": "theorem-5",
+      "kind": "uses",
+      "at": [
+        0,
+        797
+      ],
+      "via": []
+    },
+    {
+      "start": "theorem-4",
+      "end": "theorem-5",
+      "kind": "disputed",
+      "at": [
+        0,
+        787
+      ],
+      "via": [
+        [
+          10.5,
+          15.39
+        ],
+        [
+          27.62,
+          15.39
+        ],
+        [
+          27.62,
+          19.65
+        ]
+      ]
+    },
+    {
+      "start": "lemma-1",
+      "end": "theorem-5",
+      "kind": "uses",
+      "at": [
+        0,
+        797
+      ],
+      "via": [
+        [
+          0.37,
+          14.25
+        ],
+        [
+          0.37,
+          23.7
+        ],
+        [
+          26.25,
+          23.7
+        ]
+      ],
+      "endSide": "south"
+    },
+    {
+      "start": "lemma-2",
+      "end": "theorem-5",
+      "kind": "uses",
+      "at": [
+        0,
+        790
+      ],
+      "via": [
+        [
+          3.5,
+          23.23
+        ],
+        [
+          25.15,
+          23.23
+        ]
+      ],
+      "endSide": "south"
+    },
+    {
+      "start": "rational-repair",
+      "end": "theorem-1",
+      "kind": "alternative",
+      "proof": "rational_universality",
+      "via": []
+    },
+    {
+      "start": "size-repair",
+      "end": "corollary-4-1",
+      "kind": "alternative",
+      "proof": "saturated_layers",
+      "via": []
+    },
+    {
+      "start": "integer-adder",
+      "end": "lemma-3",
+      "kind": "alternative",
+      "proof": "read_dyadic_sum",
+      "via": []
+    },
+    {
+      "start": "size-repair",
+      "end": "theorem-5",
+      "kind": "alternative",
+      "proof": "read_weights",
+      "via": [],
+      "label": "Weight bound in the circuit simulation"
+    },
+    {
+      "start": "resource-decoder",
+      "end": "theorem-2",
+      "kind": "alternative",
+      "proof": "decode_truncated_average",
+      "via": [
+        [
+          24.5,
+          6.31
+        ],
+        [
+          11.95,
+          6.31
+        ]
+      ],
+      "label": "Partial repair · decoding only",
+      "endSide": "north"
+    },
+    {
+      "start": "corrected-theorem-4",
+      "end": "corollary-4-1",
+      "kind": "alternative",
+      "proof": "saturated_layers",
+      "via": [],
+      "label": "Apply the repaired theorem to saturated attention"
+    },
+    {
+      "start": "corollary-4-1",
+      "end": "theorem-5",
+      "kind": "alternative",
+      "proof": "block_data",
+      "via": [
+        [
+          17.5,
+          17.3
+        ],
+        [
+          23.8,
+          17.3
+        ]
+      ],
+      "endSide": "north",
+      "label": "Use the saturated layer bound in the circuit simulation"
+    },
+    {
+      "start": "quadratic-clock",
+      "end": "theorem-2",
+      "kind": "alternative",
+      "proof": "theorem2_quadratic_counterexample",
+      "via": [
+        [
+          24.5,
+          8.64
+        ],
+        [
+          10.5,
+          8.64
+        ]
+      ],
+      "label": "Lean counterexample to the upper inclusion",
+      "endSide": "south"
+    },
+    {
+      "start": "quadratic-clock",
+      "end": "theorem-2-dyadic",
+      "kind": "alternative",
+      "proof": "cubic_dyadic_ahat",
+      "via": [],
+      "label": "Reuse the timed field expansion and embedding in the dyadic construction"
+    }
+  ],
+  "definitions": [
+    {
+      "at": [
+        0,
+        222
+      ],
+      "name": "Transformer",
+      "summary": "Finite alphabet, scalar type, attention function, fixed layers and heads, position-aware embeddings and local maps."
+    },
+    {
+      "at": [
+        0,
+        261
+      ],
+      "name": "Hard attention",
+      "summary": "Select the least index attaining the maximum score."
+    },
+    {
+      "at": [
+        0,
+        273
+      ],
+      "name": "Strong saturated attention",
+      "summary": "Assign the reciprocal of the tie count to each maximizing index."
+    },
+    {
+      "at": [
+        0,
+        285
+      ],
+      "name": "Weak saturated attention",
+      "summary": "Each head selects one index or attends uniformly to the whole sequence."
+    },
+    {
+      "at": [
+        0,
+        315
+      ],
+      "name": "Language recognition",
+      "summary": "A fixed affine threshold reads the first position in the last layer."
+    },
+    {
+      "at": [
+        0,
+        328
+      ],
+      "name": "AHAT language class",
+      "summary": "Languages recognized by saturated transformers with size-preserving local maps."
+    },
+    {
+      "at": [
+        0,
+        364
+      ],
+      "name": "Nonuniform AC⁰",
+      "summary": "Polynomial size and constant depth with unbounded AND and OR."
+    },
+    {
+      "at": [
+        0,
+        371
+      ],
+      "name": "Nonuniform TC⁰",
+      "summary": "Add unbounded threshold gates to the Boolean basis."
+    },
+    {
+      "at": [
+        0,
+        674
+      ],
+      "name": "Elementwise size preservation",
+      "summary": "Size preservation for each attention output coordinate as a function of its corresponding input coordinate."
+    },
+    {
+      "at": [
+        1,
+        38
+      ],
+      "name": "Resource-bounded recognition",
+      "summary": "Linear-time position embeddings and T(m)-time score and activation maps on local inputs of m bits."
+    }
+  ],
+  "buildRecord": "A clean root Lake build with warnings treated as errors on Lean 4.37.0-rc1 checks all 18 Paper 13 modules. CSLib Frontier is pinned to 15add5fb895eaf6d4ea9b52deb5c29f37a4d0e98. Both datatypes have checked counterexamples and lower bounds at the quadratic local clock. The new dyadic endpoints use only propext, Classical.choice and Quot.sound.",
+  "proofs": {
+    "reciprocal_positive": "lean/SaturatedMajority.lean",
+    "majority_common_scale": "lean/SaturatedMajority.lean",
+    "one_head_strict_majority": "lean/SaturatedMajority.lean",
+    "local_lookup": "lean/LocalLookup.lean",
+    "polynomial_local_lookup": "lean/LocalLookup.lean",
+    "one_layer_not_subset_AC0": "lean/Separation.lean",
+    "aligned_exact": "lean/DyadicSize.lean",
+    "lemma_one_dyadic_sum": "lean/DyadicSize.lean",
+    "prime_decoder_collision": "lean/DecoderAudit.lean",
+    "false_prime_in_average": "lean/DecoderAudit.lean",
+    "rational_numerator_fails": "lean/DecoderAudit.lean",
+    "dyadic_rescaling_fails": "lean/DecoderAudit.lean",
+    "undo_dyadic_scale": "lean/DecoderAudit.lean",
+    "prime_embedding_bits": "lean/RationalRepair.lean",
+    "length_aware_injective": "lean/RationalRepair.lean",
+    "rational_universality": "lean/RationalRepair.lean",
+    "decode_rational_average": "lean/ResourceDecoder.lean",
+    "decode_truncated_average": "lean/ResourceDecoder.lean",
+    "explicit_embeddings_not_linear": "lean/ResourceDecoder.lean",
+    "distribution_mass": "lean/CoordinateAudit.lean",
+    "coordinate_size_preserving": "lean/CoordinateAudit.lean",
+    "coordinate_head_value": "lean/CoordinateAudit.lean",
+    "no_uniform_coordinate_bound": "lean/CoordinateAudit.lean",
+    "bounded_layers": "lean/Representation.lean",
+    "layer_representation_size": "lean/Endpoints.lean",
+    "saturated_weight_bound": "lean/Representation.lean",
+    "saturated_layers": "lean/Representation.lean",
+    "dyadic_sum_nonuniform_tc0": "lean/Endpoints.lean",
+    "sum_output_decodes": "lean/Endpoints.lean",
+    "read_total": "lean/SumSimulation.lean",
+    "read_dyadic_sum": "lean/SumSimulation.lean",
+    "saturated_nonuniform_tc0": "lean/Endpoints.lean",
+    "read_weights": "lean/TransformerSimulation.lean",
+    "block_data": "lean/TransformerSimulation.lean",
+    "strict_outside": "lean/Separation.lean",
+    "scale_head_at_six": "lean/ResourceDecoder.lean",
+    "selected_state": "lean/QuadraticClock.lean",
+    "selected_carrier_width": "lean/QuadraticClock.lean",
+    "expand_width": "lean/QuadraticClock.lean",
+    "decode_selected": "lean/QuadraticClock.lean",
+    "decoder_budget": "lean/QuadraticClock.lean",
+    "decider_clock": "lean/QuadraticClock.lean",
+    "decision_eq": "lean/QuadraticClock.lean",
+    "local_preimage_quadratic": "lean/QuadraticClock.lean",
+    "padded_bit_machine": "lean/QuadraticClock.lean",
+    "recognized_outside_quadratic": "lean/QuadraticClock.lean",
+    "field_numerator_time": "lean/RationalFieldMachines.lean",
+    "field_denominator_time": "lean/RationalFieldMachines.lean",
+    "field_power_time": "lean/RationalFieldMachines.lean",
+    "field_expand_time": "lean/RationalFieldMachines.lean",
+    "field_multiply_time": "lean/RationalFieldMachines.lean",
+    "field_unscale_time": "lean/RationalFieldMachines.lean",
+    "field_word_length": "lean/RationalFieldMachines.lean",
+    "field_bit_length_time": "lean/RationalFieldMachines.lean",
+    "carrier_input_length": "lean/QuadraticLocalModel.lean",
+    "rational_embedding_time": "lean/QuadraticLocalModel.lean",
+    "rational_decoder_time": "lean/QuadraticLocalModel.lean",
+    "rational_first_activation_time": "lean/QuadraticLocalModel.lean",
+    "rational_last_activation_time": "lean/QuadraticLocalModel.lean",
+    "cubic_rational_ahat": "lean/QuadraticLocalModel.lean",
+    "theorem2_quadratic_counterexample": "lean/QuadraticLocalModel.lean",
+    "theorem2_dyadic_counterexample": "lean/DyadicQuadraticClock.lean",
+    "quadratic_dyadic_ahat": "lean/DyadicQuadraticClock.lean",
+    "cubic_dyadic_ahat": "lean/DyadicQuadraticClock.lean",
+    "read_selected": "lean/DyadicQuadraticClock.lean",
+    "unit_weight": "lean/DyadicQuadraticClock.lean",
+    "head_dyadic": "lean/DyadicQuadraticClock.lean",
+    "read_word_time": "lean/DyadicQuadraticClock.lean"
+  },
+  "buildDate": "2026-12-08",
+  "mapNotes": [
+    [
+      21.8,
+      10.75,
+      "Strict majority",
+      [
+        "Both counts share a positive scale.",
+        "The first position rejects ties."
+      ]
+    ],
+    [
+      0.8,
+      16.35,
+      "Counterexample to Theorem 4",
+      [
+        "A fixed coordinate can have weight",
+        "1/2ⁿ. Its denominator takes n + 1 bits."
+      ]
+    ],
+    [
+      5.15,
+      22.12,
+      "Reuse from paper 01",
+      [
+        "Shift signed terms to nonnegative integers.",
+        "Use the checked adder, then undo the shift."
+      ]
+    ]
+  ]
+}

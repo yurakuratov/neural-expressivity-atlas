@@ -1,0 +1,12 @@
+{
+  "id": "65",
+  "title": "Tracr: Compiled Transformers as a Laboratory for Interpretability",
+  "archiveStem": "65-2301.05062v5-tracr",
+  "recordUrl": "https://arxiv.org/abs/2301.05062v5",
+  "pdf": "https://arxiv.org/pdf/2301.05062v5",
+  "sourceUrl": "https://arxiv.org/src/2301.05062v5",
+  "viewer": true,
+  "version": "2301.05062v5",
+  "edition": "Pinned primary source for the Strobl survey prose",
+  "mainTex": "tracr_neurips.tex"
+}

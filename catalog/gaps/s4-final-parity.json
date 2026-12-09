@@ -1,0 +1,11 @@
+{
+  "id": "s4-final-parity",
+  "title": "Can S4 compute final PARITY at every length?",
+  "task": "final-parity",
+  "setup": "track-s4",
+  "status": "Literature search recorded",
+  "prior": "Paper 04 gives a circuit upper bound. The atlas records a dated search for a matching all-length construction.",
+  "resolution": "Identify a matching theorem or give a construction or obstruction with the same transition, precision and final readout.",
+  "startingPoint": "NNExpressivity.finalParity",
+  "url": "docs/expressivity/README.md#g-ssm-products"
+}

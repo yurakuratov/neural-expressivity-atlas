@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Expressivity Atlas</title>
+<link rel="stylesheet" href="atlas.css">
+<script defer src="evidence.js"></script><script defer src="maps.js"></script><script defer src="tracking.js"></script><script defer src="specifications.js"></script><script defer src="column-guide.js"></script><script defer src="atlas.js"></script>
+</head>
+<body>
+<header class="mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">▦</span>Expressivity Atlas</a><nav aria-label="Atlas viewers and reference"><a href="architectures.html">Architectures</a><a href="papers.html">Papers</a><a href="../proof-map/index.html">Global proof map</a><button id="gaps">Research gaps</button><button id="sources">Bibliography</button></nav></header>
+<div class="shell"><aside class="sidebar"><h2>Atlas domains</h2><nav id="navigation" aria-label="Domain and map"></nav><div class="presetnav"><h2>Assumption maps</h2><nav id="presets" aria-label="Assumption presets"></nav></div><div class="sidefoot"><a href="README.md">Markdown edition ↗</a></div></aside>
+<main id="content"><div id="breadcrumb" class="crumb"></div><header class="pagehead"><h1 id="title"></h1><p id="question"></p></header>
+<div class="views" aria-label="Matrix view"><button id="cap">Capability grid</button><button id="assume">Assumption grid</button></div>
+<section aria-label="Grid controls" class="controls"><div id="pickers"></div><label>Highlight <select id="filter"><option value="all">All cells</option><option value="frontier">Research frontier</option><option value="targets">Lean targets</option><option value="issues">Proof issues</option></select></label></section>
+<section id="settings"></section>
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable evidence matrix"><table id="matrix"></table></div>
+<div class="matrixfooter"><span id="summary" aria-live="polite"></span><button id="relations">Inclusion diagram ↗</button></div>
+<section class="legend"><h2>Reading the matrix</h2><div id="key"></div>
+<p>Open a <strong>Derived</strong> cell to see how the cited results apply to this model’s assumptions. The steps appear under <strong>Derivation</strong>.</p>
+<h2 id="guide-heading">Column guide</h2><div id="column-guide" aria-labelledby="guide-heading"></div></section>
+<noscript>This matrix requires JavaScript. <a href="README.md">Read the full evidence in Markdown.</a></noscript>
+</main></div>
+<div id="heading-tip" aria-hidden="true" hidden></div>
+<dialog id="drawer" aria-labelledby="drawer-title"><header><span id="drawer-type"></span><button id="close" aria-label="Close details">×</button></header><div id="detail"></div></dialog>
+</body></html>

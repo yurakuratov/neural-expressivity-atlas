@@ -1,0 +1,11 @@
+{
+  "id": "final-parity",
+  "title": "Final PARITY",
+  "input": "A finite word over {0, 1}, encoded as one bit per token.",
+  "domain": "All finite lengths n ≥ 0.",
+  "output": "One Boolean decision, including false for the empty word.",
+  "timing": "At the end of the word.",
+  "success": "For every finite word, accept exactly when its Hamming weight is odd.",
+  "lean": "NNExpressivity.finalParity",
+  "comparison": "docs/expressivity/architectures.html#target=xor&direction=lower&model=track-indexed&output=final"
+}

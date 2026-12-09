@@ -1,0 +1,25 @@
+{
+  "id": "dyadic-clock-obstruction",
+  "title": "Quadratic-clock obstruction · dyadic floats",
+  "kind": "Counterexample",
+  "claim": "At a quadratic local clock there exists a language recognized by a saturated transformer in this setup outside the proposed quadratic-time upper class.",
+  "correspondence": "Counterexample to the upper inclusion of Theorem 2 under this clock and arithmetic interpretation. The reverse inclusion at this clock is proved in the audit.",
+  "setups": [
+    "dyadic-clock"
+  ],
+  "tasks": [],
+  "module": "Papers.«13-2106.16213v3-SaturatedTransformers».lean.DyadicQuadraticClock",
+  "declaration": "Saturated.DyadicClock.theorem2_dyadic_counterexample",
+  "uses": [],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "reviewers": [],
+  "paper": "13",
+  "locator": "Theorem 2 and Appendix C",
+  "authors": [
+    "William Merrill",
+    "Ashish Sabharwal",
+    "Noah A. Smith"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "53",
+  "title": "A Logic for Expressing Log-Precision Transformers",
+  "archiveStem": "53-2210.02671v7-log-precision-majority-logic",
+  "recordUrl": "https://arxiv.org/abs/2210.02671v7",
+  "pdf": "https://arxiv.org/pdf/2210.02671v7",
+  "sourceUrl": "https://arxiv.org/src/2210.02671v7",
+  "viewer": true,
+  "version": "2210.02671v7",
+  "edition": "Primary theorem source, pinned arXiv 2210.02671v7 (corrected version following NeurIPS 2023)",
+  "mainTex": "TransformersAreFOM.tex"
+}

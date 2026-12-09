@@ -1,0 +1,53 @@
+{
+  "paper": "01",
+  "sources": ["LogPrecUnifTC0.tex", "appendix.tex"],
+  "results": [
+    {"id":"lemma-1","name":"Lemma 1","at":[0,589],"title":"Shared truth-table circuit","verdict":"proved","model":"nonuniform","box":[3.5,5.18]},
+    {"id":"theorem-1","name":"Theorem 1","at":[0,612],"title":"Nonuniform circuit simulation","verdict":"proved","claims":["r01-nu"],"box":[17.5,5.18]},
+    {"id":"corollary-1-1","name":"Corollary 1.1","at":[0,638],"title":"Nonuniform TC⁰ upper bound","verdict":"proved","claims":["r01-nu"],"box":[24.5,5.18]},
+    {"id":"lemma-2","name":"Lemma 2","at":[0,663],"title":"Quantifiers of the uniform generator","verdict":"counterexample","repair":"Fix the natural width constant c and output width m first. For the specified function and its space-bounded computation, one generator then works for every unary input length n.","correction":["linear_space_generator","linear_space_size"],"model":"effective","box":[10.5,9.76]},
+    {"id":"theorem-2","name":"Theorem 2","at":[0,702],"title":"Logspace-uniform circuit simulation","verdict":"proved","alternative":"generator","claims":["r01-u"],"box":[17.5,9.76]},
+    {"id":"corollary-2-1","name":"Corollary 2.1","at":[0,744],"title":"Uniform TC⁰ upper bound","verdict":"proved","claims":["r01-u"],"box":[24.5,9.76]},
+    {"id":"lemma-3","name":"Lemma 3","at":[0,797],"title":"Restricted routing with fractional positions","verdict":"counterexample","claims":["r01-emb","r01-route"],"remaining":"Whether rounded positions support the restricted all-length evaluator remains unresolved in this audit. Recovering a position index is only one step of that construction.","box":[3.5,17.31,5.43]},
+    {"id":"theorem-3","name":"Theorem 3","at":[0,836],"title":"The general circuit evaluator","verdict":"proved","alternative":"prefix-evaluator","claims":["r01-cvp"],"box":[17.5,15.4]},
+    {"id":"corollary-3-1","name":"Corollary 3.1","at":[0,849],"title":"Following circuit instructions","verdict":"proved","model":"general","box":[24.5,15.4]},
+    {"id":"corollary-3-2","name":"Corollary 3.2","at":[0,863],"title":"Threshold circuits with polynomial advice","verdict":"proved","alternative":"advice-evaluator","box":[17.5,19.22]},
+    {"id":"lemma-4","name":"Lemma 4","at":[1,48],"title":"Relative error of float conversion","verdict":"counterexample","bound":"For an in-range float, the printed multiplicative bound is 1 ± 2^(2 − p/2), where p is the total float width.","repair":"Use signed-magnitude extrema with one sign bit per field. For field width q = p/2 ≥ 2 and inputs within the corrected range, truncation satisfies the relative-error bound.","correction":["lemma_four_signed_magnitude"],"box":[3.5,22.67]},
+    {"id":"lemma-5","name":"Lemma 5","at":[1,67],"title":"Uniform threshold circuits for iterated addition","verdict":"proved","box":[10.5,7.47]}
+  ],
+  "definitions": [
+    [[0,310],"Boolean circuit","A directed acyclic computation graph has internal gates labeled by functions from the allowed gate set."],
+    [[0,318],"Language recognition by a circuit family","For every binary word x, the circuit indexed by its length outputs 1 exactly when x belongs to the language."],
+    [[0,327],"Nonuniform AC⁰","A language is recognized by a polynomial-size, constant-depth family of NOT, AND and OR circuits."],
+    [[0,332],"Threshold circuits and TC⁰","A language is recognized by polynomial-size, constant-depth circuits whose threshold gates compare the sum of input bits with a natural-number cutoff."],
+    [[0,406],"Space-uniform generation","A Turing machine on unary n uses S(n) work space to produce a circuit for the language on inputs of length I(n)."],
+    [[0,429],"p-precision function","Each argument and the output occupy at most p bits, and a Turing machine computes the function in space p."],
+    [[0,495],"Attention head","A p-precision binary similarity function takes two p-bit states and produces a p-bit score."],
+    [[0,501],"Attention-head computation","At each position, sum the scores over all keys for the normalizer. Divide each score by that normalizer, multiply by its key’s state, and sum the contributions using the specified arithmetic."],
+    [[0,516],"Transformer layer","A layer consists of a tuple of heads and a p-precision activation taking the head outputs and the previous local state."],
+    [[0,527],"Layer computation","At each position the activation combines all head outputs there with that position’s previous state to produce the next state."],
+    [[0,552],"p-precision transformer","A p-precision position-dependent token embedding and a finite sequence of p-precision layers specify the transformer."],
+    [[0,558],"Transformer computation","Embed the input string, then compose the layer functions in order to obtain the output sequence."],
+    [[1,23],"Float-to-integer mapping","Map a float with mantissa m and exponent e to m times 2 raised to the difference between e and the minimum field exponent."],
+    [[1,28],"Truncated integer-to-float mapping","Right-shift the integer to fit the mantissa field and adjust the exponent. Use the specified maximum fields when the exponent overflows."],
+    [[1,39],"Iterated p-precision float addition","Convert all operands to integers, add those integers, and apply the truncated float mapping once to the sum."]
+  ],
+  "constructions": [
+    {"id":"generator","name":"Circuit generator","title":"One machine emits the full circuit for a fixed effective architecture.","refs":["theorem_two_full"],"box":[10.5,12.05]},
+    {"id":"prefix-evaluator","name":"Prefix evaluator","title":"A separate depth-one construction reads the raw prefix tokens. The general signed-magnitude evaluator handles every depth bound.","refs":["depth_one","prefix_network"],"box":[10.5,15.4]},
+    {"id":"advice-evaluator","name":"Advice evaluator","title":"A rectangular grid of polynomial binary advice describes a simple threshold DAG. General-similarity heads read the encoded wires and evaluate its gates.","refs":["advice_language","advice_local"],"box":[10.5,19.22]}
+  ],
+  "edges": [
+    ["lemma-1","theorem-1","uses"],["lemma-1","lemma-5","uses"],["lemma-1","lemma-2","reuse"],
+    ["lemma-5","theorem-1","uses"],["lemma-5","theorem-2","uses"],["theorem-1","theorem-2","reuse"],
+    ["theorem-1","corollary-1-1","uses"],["theorem-2","corollary-2-1","uses"],["lemma-2","theorem-2","disputed"],
+    ["generator","theorem-2","alternative"],["lemma-3","theorem-3","disputed"],["lemma-3","corollary-3-2","disputed"],
+    ["prefix-evaluator","theorem-3","alternative"],["theorem-3","corollary-3-1","uses"],["advice-evaluator","corollary-3-2","alternative"]
+  ],
+  "mapSize":[28,25.25],
+  "declarationAliases": {
+    "rational_depth_one":"no_rational_two_layer","rational_length":"no_length_family","rational_gate":"no_instruction_site",
+    "prefix_network":"theorem_three","depth_one":"solves","all_instructions":"prefix_instruction_family",
+    "advice_language":"language_inclusion","advice_local":"uniform_machines","sum_emits":"emits_circuit"
+  }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Global proof map · Expressivity Atlas</title>
+<link rel="stylesheet" href="../expressivity/atlas.css"><link rel="stylesheet" href="map.css">
+<script defer src="proofs.js"></script><script defer src="map.js"></script>
+</head>
+<body>
+<header class="mast"><a class="brand" href="../expressivity/index.html"><span class="mark" aria-hidden="true">▦</span>Expressivity Atlas</a><nav aria-label="Atlas viewers"><a href="../expressivity/index.html">Model grids</a><a href="../expressivity/architectures.html">Architectures</a><a href="../expressivity/papers.html">Papers</a><a aria-current="page" href="index.html">Global proof map</a></nav></header>
+<main>
+<header class="pagehead"><h1>Global proof map</h1><p>Follow a checked result from its prerequisites to the theorems that use it. Select a result to read its Lean proof.</p></header>
+<section class="sheet" aria-labelledby="map-title">
+<header class="sheet-head"><h2 id="map-title">PARITY simulation and local circuit constructions</h2>
+<p>The bottom two rows show how paper 13 reuses paper 01’s local lookup and integer addition circuits. Paper 01 bounds what an effective transformer can compute. The PARITY construction supplies a transformer with one indexed head and identifies the bit that carries its answer.</p>
+<div class="map-key"><span class="paper-key">Paper result</span><span class="project-key">Project result</span><span>Prerequisite → result using it</span></div></header>
+<svg id="graph" viewBox="0 0 1040 675" role="group" aria-labelledby="map-title"></svg>
+<div id="list"></div>
+</section>
+<nav class="related" aria-label="Related atlas views"><a href="../expressivity/papers.html#paper=01&amp;section=map">Paper 01’s full dependency map</a><a href="../expressivity/papers.html#paper=13&amp;section=map">Paper 13’s full dependency map</a><a href="../expressivity/architectures.html#direction=lower&amp;target=xor&amp;model=effective&amp;output=final">PARITY in the architecture grid</a></nav>
+<noscript><a href="../expressivity/README.md#new-xor">Read the PARITY result and Lean source links in Markdown.</a></noscript>
+</main>
+<dialog id="proof" aria-labelledby="proof-title">
+<header class="drawer-head"><span id="origin"></span><button id="close" aria-label="Close proof">×</button></header>
+<div class="drawer-body"><h2 id="proof-title" tabindex="-1"></h2><p id="claim"></p>
+<div id="relations"></div><div id="context-links"></div>
+<h3>Lean proof</h3><a id="source"></a><pre tabindex="0" aria-label="Lean declaration and proof"><code id="code"></code></pre></div></dialog>
+</body></html>

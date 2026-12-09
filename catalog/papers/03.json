@@ -1,0 +1,12 @@
+{
+  "id": "03",
+  "title": "The Expressive Power of Transformers with Chain of Thought",
+  "archiveStem": "03-2310.07923v5-merrill-sabharwal-transformers-with-chain-of-thought",
+  "recordUrl": "https://arxiv.org/abs/2310.07923v5",
+  "pdf": "https://arxiv.org/pdf/2310.07923v5",
+  "sourceUrl": "https://arxiv.org/src/2310.07923v5",
+  "viewer": true,
+  "version": "2310.07923v5",
+  "edition": "Version printed on the PDF",
+  "mainTex": "CoT-Decoders.tex"
+}

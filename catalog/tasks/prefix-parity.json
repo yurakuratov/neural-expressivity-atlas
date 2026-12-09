@@ -1,0 +1,11 @@
+{
+  "id": "prefix-parity",
+  "title": "Prefix PARITY",
+  "input": "A finite word over {0, 1}, encoded as one bit per token.",
+  "domain": "All finite lengths n ≥ 0.",
+  "output": "One bit at every input position. The empty input has no output positions.",
+  "timing": "All prefix labels from a single evaluation.",
+  "success": "For every length and position i, label i equals the XOR of bits 0 through i.",
+  "lean": "NNExpressivity.prefixParity",
+  "comparison": "docs/expressivity/architectures.html#target=xor&direction=lower&model=track-indexed&output=prefix"
+}

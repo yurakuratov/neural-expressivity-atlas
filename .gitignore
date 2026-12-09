@@ -1,0 +1,13 @@
+.lake/
+.DS_Store
+__pycache__/
+*.pyc
+/materials/
+/share/
+/.cache/
+/dist/
+/node_modules/
+/docs/expressivity/evidence.js
+/docs/expressivity/paper-data.js
+/docs/proof-map/proofs.js
+/examples/downstream/lake-manifest.json

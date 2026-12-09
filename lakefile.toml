@@ -1,0 +1,17 @@
+name = "nn_expressivity"
+srcDir = "lean"
+defaultTargets = ["NNExpressivity"]
+
+[leanOptions]
+warningAsError = true
+backward.isDefEq.respectTransparency = false
+
+[[lean_lib]]
+name = "NNExpressivity"
+globs = ["NNExpressivity", "Core.+", "Papers.+", "Research.+"]
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "15add5fb895eaf6d4ea9b52deb5c29f37a4d0e98"
+

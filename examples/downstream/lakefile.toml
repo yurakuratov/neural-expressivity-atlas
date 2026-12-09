@@ -1,0 +1,10 @@
+name = "atlas_example"
+packagesDir = "../../.lake/packages"
+defaultTargets = ["Example"]
+
+[[lean_lib]]
+name = "Example"
+
+[[require]]
+name = "nn_expressivity"
+path = "../.."

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Cite the atlas version used and the original sources listed on the result page."
+title: Neural Expressivity Atlas
+type: software
+authors:
+  - name: Neural Expressivity Atlas contributors
+repository-code: "https://github.com/yurakuratov/neural-expressivity-atlas"
+url: "https://yurakuratov.github.io/neural-expressivity-atlas/"
+license: Apache-2.0

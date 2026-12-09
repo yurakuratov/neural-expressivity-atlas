@@ -1,0 +1,6 @@
+{
+  "id": "rational-clock",
+  "title": "Quadratic-clock rational attention",
+  "family": "Transformer",
+  "variant": "rational-clock"
+}

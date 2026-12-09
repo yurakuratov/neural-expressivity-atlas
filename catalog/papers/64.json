@@ -1,0 +1,12 @@
+{
+  "id": "64",
+  "title": "Thinking Like Transformers",
+  "archiveStem": "64-2106.06981v2-thinking-like-transformers",
+  "recordUrl": "https://arxiv.org/abs/2106.06981v2",
+  "pdf": "https://arxiv.org/pdf/2106.06981v2",
+  "sourceUrl": "https://arxiv.org/src/2106.06981v2",
+  "viewer": true,
+  "version": "2106.06981v2",
+  "edition": "Pinned primary source for the Strobl survey prose",
+  "mainTex": "000_main_icml.tex"
+}

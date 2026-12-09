@@ -1,0 +1,33 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesans}
+\usepackage{fix-cm}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{slate}{HTML}{41596E}
+\definecolor{linec}{HTML}{C7D3DC}
+\definecolor{paperbg}{HTML}{EFF3F7}
+\definecolor{issue}{HTML}{A43623}
+\definecolor{issuebg}{HTML}{FCEDE8}
+\definecolor{alt}{HTML}{006B60}
+\definecolor{altbg}{HTML}{E1F4EE}
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\putat}[3]{\node[anchor=west,align=left,inner sep=0] at (#1,#2) {#3};}
+\newcommand{\heading}[3]{%
+  \draw[linec] (.8,#1) -- (27.2,#1);
+  \putat{.8}{#1+.54}{\sz{16}{18}\bfseries #2}
+  \node[anchor=east,inner sep=0,text=slate] at (27.2,#1+.54) {#3};}
+\newcommand{\entry}[7]{%
+  \node[box,fill=#4,minimum height=1.62cm] (#1) at (#2,#3)
+  {{\color{#5}\sz{13.3}{14}\bfseries #6}\\[2pt]#7};}
+\newcommand{\verified}{\textcolor{alt}{\ensuremath{\checkmark}}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=-1cm,text=ink,font=\sz{11.2}{12.6},
+  box/.style={align=center,rounded corners=4pt,inner sep=2pt,outer sep=0,
+    text width=5.25cm,minimum width=5.4cm},
+  link/.style={-{Stealth[length=2.3mm,width=2mm]},line width=1.15pt,
+    draw=slate,rounded corners=4pt,shorten >=1pt},
+  reuse/.style={link,dash pattern=on 0pt off 3.3pt,line cap=round},
+  gap/.style={link,draw=issue,dash pattern=on 4pt off 2.8pt},
+  lean/.style={link,draw=alt,line width=1.7pt}]

@@ -1,0 +1,12 @@
+{
+  "id": "47",
+  "title": "Overcoming a Theoretical Limitation of Self-Attention",
+  "archiveStem": "47-2202.12172v1-softmax-parity",
+  "recordUrl": "https://arxiv.org/abs/2202.12172v1",
+  "pdf": "https://arxiv.org/pdf/2202.12172v1",
+  "sourceUrl": "https://arxiv.org/src/2202.12172v1",
+  "viewer": true,
+  "version": "2202.12172v1",
+  "edition": "Primary theorem source, pinned arXiv 2202.12172v1",
+  "mainTex": "parity.tex"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "uniform-simulation",
+  "title": "Simulating an effective transformer",
+  "kind": "Simulation",
+  "claim": "Fix the architecture, affine log-width rule and space-bounded local programs. For every length, one logspace writer emits a polynomial-size threshold circuit agreeing at every designated output port. Its depth is at most 3 + 49 times the layer count.",
+  "correspondence": "Corollary 2.1 in the audit’s bit-word model, conditional on the local-computation hypothesis.",
+  "setups": [
+    "effective"
+  ],
+  "tasks": [],
+  "module": "Papers.«01-2207.00729v4-ParallelismTradeoff».lean.FullTransformerFamily",
+  "declaration": "Threshold.Layout.TapeWriter.UniformTransformer.corollary_two_one",
+  "uses": [],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "reviewers": [],
+  "paper": "01",
+  "locator": "Corollary 2.1",
+  "authors": [
+    "William Merrill",
+    "Ashish Sabharwal"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "dyadic-clock",
+  "title": "Quadratic-clock dyadic attention",
+  "family": "Transformer",
+  "variant": "dyadic-clock"
+}

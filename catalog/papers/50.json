@@ -1,0 +1,12 @@
+{
+  "id": "50",
+  "title": "Tighter Bounds on the Expressivity of Transformer Encoders",
+  "archiveStem": "50-2301.10743v3-counting-logic",
+  "recordUrl": "https://arxiv.org/abs/2301.10743v3",
+  "pdf": "https://arxiv.org/pdf/2301.10743v3",
+  "sourceUrl": "https://arxiv.org/src/2301.10743v3",
+  "viewer": true,
+  "version": "2301.10743v3",
+  "edition": "Primary theorem source, pinned arXiv 2301.10743v3",
+  "mainTex": "transfol.tex"
+}

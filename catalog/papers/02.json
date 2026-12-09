@@ -1,0 +1,12 @@
+{
+  "id": "02",
+  "title": "Exact Expressive Power of Transformers with Padding",
+  "archiveStem": "02-2505.18948v2-merrill-sabharwal-transformers-with-padding",
+  "recordUrl": "https://arxiv.org/abs/2505.18948v2",
+  "pdf": "https://arxiv.org/pdf/2505.18948v2",
+  "sourceUrl": "https://arxiv.org/src/2505.18948v2",
+  "viewer": true,
+  "version": "2505.18948v2",
+  "edition": "Version printed on the PDF",
+  "mainTex": "TransformersWithPadding.tex"
+}

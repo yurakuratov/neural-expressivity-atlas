@@ -1,0 +1,26 @@
+{
+  "id": "prefix-xor",
+  "title": "One layer computes every prefix XOR",
+  "kind": "Construction",
+  "claim": "For every n and bit sequence, the designated bit at each position i is the XOR through i. Four fixed programs implement embedding, scoring, weighting and activation within the simulation budget. Instantiating Corollary 2.1 gives polynomial-size circuits of depth at most 52 with a logspace writer.",
+  "correspondence": "Project construction. The score selects j ≤ i using position tags. The readout recovers the rounded prefix count modulo two.",
+  "setups": [
+    "indexed-xor",
+    "effective"
+  ],
+  "tasks": [
+    "prefix-parity"
+  ],
+  "module": "Research.ParityUniform",
+  "declaration": "Research.ParityUniform.uniform_prefix_parity",
+  "uses": [
+    "uniform-simulation"
+  ],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "reviewers": [],
+  "authors": [
+    "Neural Expressivity Atlas contributors"
+  ]
+}

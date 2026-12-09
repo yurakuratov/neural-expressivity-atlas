@@ -1,0 +1,12 @@
+{
+  "id": "44",
+  "title": "DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products",
+  "archiveStem": "44-2502.10297v7-deltaproduct",
+  "recordUrl": "https://arxiv.org/abs/2502.10297v7",
+  "pdf": "https://arxiv.org/pdf/2502.10297v7",
+  "sourceUrl": "https://arxiv.org/src/2502.10297v7",
+  "viewer": true,
+  "version": "2502.10297v7",
+  "edition": "arXiv v7, 22 October 2025",
+  "mainTex": "neurips_2024.tex"
+}
