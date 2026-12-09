@@ -10,7 +10,7 @@ Start with [an issue](https://github.com/yurakuratov/neural-expressivity-atlas/i
 4. Run `python3 scripts/check_lean.py` and `python3 scripts/build_site.py`. Install browser dependencies with `npm ci && npx playwright install chromium`. Run `node scripts/check_site.cjs` for the Pages walkthrough. CI also exercises the full legacy atlas.
 5. In the PR, explain how the formalization corresponds to the cited source. A maintainer checks the hypotheses, output contract, numerical model, and interpretation of counterexamples. Credit independent reviewers after review. Disclose agent assistance.
 
-Lean CI resolves the catalog declarations and checks their transitive axioms against `propext`, `Classical.choice`, and `Quot.sound`. The check applies to the formal proposition. Each result page records its correspondence to a published statement separately.
+Lean CI resolves the catalog declarations and checks the transitive axioms of every theorem imported from the project against `propext`, `Classical.choice`, and `Quot.sound`. The check applies to the formal proposition. Each result page records its correspondence to a published statement separately.
 
 ## Publication
 
