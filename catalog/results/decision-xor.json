@@ -21,5 +21,10 @@
   "reviewers": [],
   "authors": [
     "Neural Expressivity Atlas contributors"
+  ],
+  "origin": "atlas",
+  "contract": "indexedDecision",
+  "legacyClaims": [
+    "new-xor"
   ]
 }

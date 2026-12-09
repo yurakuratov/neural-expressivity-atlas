@@ -79,7 +79,7 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     await details.getByText('Read corollary_one_one',{exact:true}).click();
     assert.match(await details.locator('pre').innerText(), /theorem corollary_one_one/);
     await grid.locator('[data-dir=lower]').click();
-    await page.waitForFunction(()=>document.querySelector('.detail .status').textContent.includes('Gap'));
+    await page.waitForFunction(()=>document.querySelector('.detail .status').textContent.includes('No search recorded'));
     assert.equal(await cell('tc0','nonuniform').getAttribute('aria-pressed'),'true');
     await page.goBack();
     await details.locator('a[href*="NonuniformTC0.lean#L"]').waitFor();
@@ -105,13 +105,13 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
         assert(await details.locator('.refs a[href^="https://"]').count()>0);
         assert((await details.locator('.argument').textContent()).length>10);
         const badge = await button.locator('small').textContent();
-        if (model === 'softmax-log-depth-fixed') assert.equal(badge,'Gap');
-        if (model === 'liu-all' && target === 'ac0' && direction === 'upper') assert.match(await button.textContent(),/✕Lit → derived/);
-        assert.match(badge,/^(Lean|Lit|Gap)/);
+        if (model === 'softmax-log-depth-fixed') assert.equal(badge,'No search recorded');
+        if (model === 'liu-all' && target === 'ac0' && direction === 'upper') assert.match(await button.textContent(),/✕Derived/);
+        assert.match(badge,/^(Atlas result|Literature result|Derived|No search recorded)/);
         assert.match(await details.locator('dl').innerText(), /Circuit class in this row/);
         assert(await button.locator('.uniformity').isVisible());
         const proof = details.locator('.local a[href*=".lean#L"]');
-        assert.equal(await proof.count(),badge.includes('Lean')?1:0);
+        assert.equal(await proof.count(),/Lean checked|Lean-checked premise/.test(badge)?1:0);
         if(await proof.count()){
           const [file,line]=(await proof.getAttribute('href')).split('#L');
           const source=require('node:fs').readFileSync(path.resolve(__dirname,file),'utf8').split('\n').slice(Number(line)-1).join('\n');
@@ -123,35 +123,35 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     }
     assert.equal(checkedProofs.size,5);
     await cell('tc0','weighted-fixed').click();
-    assert.match(await details.locator('.status').innerText(),/Upper bound · ✓ Lean → derived/);
+    assert.match(await details.locator('.status').innerText(),/Upper bound · ✓ Derived · Lean-checked premise/);
     assert.match(await details.locator('.argument').innerText(),/w\(n\) ≤ W/);
     await details.getByRole('link',{name:'corollary_one_one',exact:true}).waitFor();
     for (const output of ['final','prefix']) {
       await page.goto(gridURL+'#direction=upper&target=xor&model=weighted-fixed&output='+output);
       await page.reload();
-      assert.match(await details.locator('.status').innerText(),/Gap/);
+      assert.match(await details.locator('.status').innerText(),/No search recorded/);
       assert.match(await details.locator('.argument').innerText(),/PARITY belongs to TC⁰/);
     }
     await grid.getByRole('link',{name:'Paper 15 · hard attention',exact:true}).click();
     await grid.getByRole('link',{name:'Inspect the upper-bound cell'}).click();
-    assert.match(await details.locator('.status').innerText(),/Upper bound · ✓ Lit$/);
+    assert.match(await details.locator('.status').innerText(),/Upper bound · ✓ Literature result · Awaiting Lean$/);
     assert.match(await details.locator('dl').innerText(),/leftmost maximizer/);
     await grid.getByRole('link',{name:'Paper 15 · hard attention',exact:true}).click();
     await grid.getByRole('link',{name:'Inspect the PARITY cell'}).click();
     await page.reload();
-    assert.match(await details.locator('.status').innerText(),/✕ Lit → derived/);
+    assert.match(await details.locator('.status').innerText(),/✕ Derived/);
     assert.match(await details.locator('.argument').innerText(),/even Hamming weight/);
     await cell('xor','fl-cc').click();
-    assert.match(await details.locator('.status').innerText(),/✓ Lit$/);
+    assert.match(await details.locator('.status').innerText(),/✓ Literature result · Awaiting Lean$/);
     assert.match(await details.locator('.attrs').innerText(),/cos\(πi\)/);
     assert.equal(await details.locator('a[href$="parity.tex#L199"]').count(),1);
     await grid.locator('[data-product=prefix]').click();
     await page.reload();
-    assert.match(await details.locator('.status').innerText(),/Gap/);
+    assert.match(await details.locator('.status').innerText(),/No search recorded/);
     assert.match(await details.locator('.argument').innerText(),/every data position in one run/);
     await grid.locator('[data-product=final]').click();
     await cell('tc0','dyadic').click();
-    assert.equal(await details.locator('.status').innerText(),'Upper bound · ✓ Lean');
+    assert.equal(await details.locator('.status').innerText(),'Upper bound · ✓ Literature result · Lean checked');
     assert.equal(await details.locator('a[href$="SatAttnTC0-v2.tex#L775"]').count(),1);
     assert.match(await details.locator('.attrs').innerText(),/size-preserving functions/);
     await details.locator('a[href$="paper=13&item=theorem-5"]').click();
@@ -162,25 +162,25 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     await page.goBack();
     await page.goBack();
     await grid.locator('[data-dir=lower]').click();
-    assert.match(await details.locator('.status').innerText(),/Gap/);
+    assert.match(await details.locator('.status').innerText(),/No search recorded/);
     await cell('majority','dyadic').click();
     await page.reload();
     assert.equal(await grid.locator('#task-rows [data-target=majority][data-model=dyadic]').count(),1);
-    assert.equal(await details.locator('.status').innerText(),'Final decision · ✓ Lean');
+    assert.equal(await details.locator('.status').innerText(),'Final decision · ✓ Literature result · Lean checked');
     assert.equal(await details.locator('a[href$="SatAttnTC0-v2.tex#L498"]').count(),1);
     assert.equal(await details.locator('a[href$="panel=variant&item=fl-majority"]').count(),1);
     assert.match(await details.locator('.attrs').innerText(),/one token per bit/);
     await grid.locator('[data-product=prefix]').click();
     await page.reload();
-    assert.equal(await details.locator('.status').innerText(),'Every prefix in one run · ▧ Gap');
+    assert.equal(await details.locator('.status').innerText(),'Every prefix in one run · ▧ No search recorded');
     assert.match(await details.locator('.task-example').innerText(),/yes · yes · yes · no/);
     await grid.locator('[data-product=final]').click();
-    assert.equal(await details.locator('.status').innerText(),'Final decision · ✓ Lean');
+    assert.equal(await details.locator('.status').innerText(),'Final decision · ✓ Literature result · Lean checked');
     await grid.locator('[data-dir=upper]').click();
     for (const model of ['track-dcd1','track-dcd2']) {
-      assert.match(await cell('nc1',model).textContent(),/✓Lit → derived/);
-      assert.match(await cell('ac0',model).textContent(),/✕Lit → derived/);
-      assert.match(await cell('tc0',model).textContent(),/Gap/);
+      assert.match(await cell('nc1',model).textContent(),/✓Derived/);
+      assert.match(await cell('ac0',model).textContent(),/✕Derived/);
+      assert.match(await cell('tc0',model).textContent(),/No search recorded/);
     }
     // Compare the same cell under the two budgets, including a lower-level target.
     const levels = grid.getByLabel('Circuit levels'), budget = grid.getByLabel('CoT steps / loop repeats');
@@ -210,7 +210,7 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
             else if (dir==='lower') kind=i<rank?'covers':'depends';
             else kind=i>rank?'covers':i===0?'fails':'depends';
             assert.equal(badges[target][0],kind,[exponent,dir,model,target].join('/'));
-            if (i===rank && !token) assert.equal(badges[target][1],'Lit');
+            if (i===rank && !token) assert.equal(badges[target][1],'Literature result · Awaiting Lean');
           }
         }
       }
@@ -218,7 +218,7 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     for (const [target,model] of [['ac2','xs-fixed'],['tc2','xs-loop-log']]) {
       await cell(target,model).click();
       await budget.selectOption('1');
-      assert.match(await details.locator('.status').innerText(),/✓ Lit → derived/);
+      assert.match(await details.locator('.status').innerText(),/✓ Derived/);
       await budget.selectOption('2');
       assert.match(await details.locator('.status').innerText(),/＝ Lit/);
       assert.equal(await cell(target,model).getAttribute('aria-pressed'),'true');
@@ -235,14 +235,14 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     await cell('tc1','xs-discrete').click();
     await levels.selectOption('1');
     assert.equal(await budget.inputValue(),'2');
-    assert.match(await details.locator('.status').innerText(),/✓ Lit$/);
+    assert.match(await details.locator('.status').innerText(),/✓ Literature result · Awaiting Lean$/);
     assert.match(await details.locator('.argument').innerText(),/k = 2.*TC¹/);
     await grid.locator('[data-dir=lower]').click();
-    assert.match(await details.locator('.status').innerText(),/Gap/);
+    assert.match(await details.locator('.status').innerText(),/No search recorded/);
     await cell('s5','xs-discrete').click();
-    assert.match(await details.locator('.status').innerText(),/Gap/);
+    assert.match(await details.locator('.status').innerText(),/No search recorded/);
     await budget.selectOption('1');
-    assert.match(await details.locator('.status').innerText(),/if TC⁰ ≠ NC¹/);
+    assert.match(await details.locator('.status').innerText(),/Conditional on TC⁰ ≠ NC¹/);
     await page.goBack();
     await page.waitForFunction(()=>document.querySelector('#reasoning-budget').value==='2');
     await levels.selectOption('2');
@@ -264,12 +264,12 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
         assert(await details.locator('.refs a[href^="https://"]').count()>=1);
         if (model === 'liu-all' || model === 'softmax-log-depth-fixed') {
           const proved = model === 'liu-all' && target !== 'majority';
-          assert.match(await details.locator('.status').innerText(),proved ? /✓ Lit → derived$/ : /▧ Gap$/);
+          assert.match(await details.locator('.status').innerText(),proved ? /✓ Derived$/ : /▧ No search recorded$/);
           assert.equal(await details.locator('a[href$="A-background.tex#L250"]').count(),1);
           if (proved) assert.match(await details.locator('.argument').innerText(),output === 'prefix' ? /prefix products in order/ : /last state/);
         }
         if (model === 'track-deltaproduct' && ['a5','s5'].includes(target)) {
-          assert.match(await cell(target,model).textContent(),/✓Lit → derived/);
+          assert.match(await cell(target,model).textContent(),/✓Derived/);
           const reason = await details.locator('.argument').innerText();
           assert.match(reason,/gᵢ⁻¹⋯g₁⁻¹/);
           if (target === 'a5') assert.match(reason,/60 even permutations/);
@@ -285,27 +285,27 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
       await grid.locator(`[data-product="${output}"]`).click();
       for (const target of ['xor','z60','a4z5','a5','s5']) {
         for (const model of ['track-srn','track-gru','track-rnn','track-ids4']) {
-          assert.match(await cell(target,model).textContent(),/✓Lit → derived/);
+          assert.match(await cell(target,model).textContent(),/✓Derived/);
         }
         for (const layers of [1,2]) {
           const possible = ['xor','z60'].includes(target) || layers===2 && target==='a4z5';
-          assert.match(await cell(target,'track-dcd'+layers).textContent(),possible ? /✓Lit → derived/ : /✕Lit → derived/);
+          assert.match(await cell(target,'track-dcd'+layers).textContent(),possible ? /✓Derived/ : /✕Derived/);
         }
         for (const exponent of ['1','2']) {
           await budget.selectOption(exponent);
-          assert.match(await cell(target,'xs-token-fixed').textContent(),/✕Lit → derivedNonuniform model$/);
+          assert.match(await cell(target,'xs-token-fixed').textContent(),/✕DerivedNonuniform model$/);
           if (output==='prefix') {
             for (const model of ['xs-discrete','xs-fixed','xs-log'])
-              assert.match(await cell(target,model).textContent(),/✕Lit → derivedNonuniform model$/);
+              assert.match(await cell(target,model).textContent(),/✕DerivedNonuniform model$/);
           }
           if (output==='final' && ['xor','z60','a4z5'].includes(target))
-            assert.match(await cell(target,'xs-discrete').textContent(),/✓Lit → derived/);
+            assert.match(await cell(target,'xs-discrete').textContent(),/✓Derived/);
         }
         await budget.selectOption('1');
-        assert.match(await cell(target,'track-invariant').textContent(),/✕Lit → derived/);
-        assert.match(await cell(target,'track-nonnegative').textContent(),/✕Lit → derived/);
+        assert.match(await cell(target,'track-invariant').textContent(),/✕Derived/);
+        assert.match(await cell(target,'track-nonnegative').textContent(),/✕Derived/);
         for (const model of ['track-s4','track-s6']) {
-          const expected=['a5','s5'].includes(target)?/✕Lit → derivedif TC⁰ ≠ NC¹/:/▧Searched/;
+          const expected=['a5','s5'].includes(target)?/✕DerivedConditional on TC⁰ ≠ NC¹/:/▧Searched/;
           assert.match(await cell(target,model).textContent(),expected);
         }
       }
@@ -317,19 +317,19 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
       assert.match(await details.locator('dl').textContent(),/depth ≤ 52/);
       await cell('a4z5','track-indexed').click();
       await details.getByRole('link',{name:proof,exact:true}).waitFor();
-      assert.match(await cell('a4z5','track-indexed').textContent(),/✓Lean · new/);
+      assert.match(await cell('a4z5','track-indexed').textContent(),/✓Atlas result · Lean checked/);
       await details.getByRole('link',{name:'Compare the one-layer lower bound'}).click();
       await details.getByRole('link',{name:mode==='final'?'one_layer_final_impossible':'one_layer_prefix_impossible',exact:true}).waitFor();
-      assert.match(await cell('a4z5','track-indexed-one').textContent(),/✕Lean · new/);
+      assert.match(await cell('a4z5','track-indexed-one').textContent(),/✕Atlas result · Lean checked/);
       for (const group of ['a5','s5']) {
         await cell(group,'track-indexed-one').click();
-        assert.match(await cell(group,'track-indexed-one').textContent(),/✕Lean · new/);
+        assert.match(await cell(group,'track-indexed-one').textContent(),/✕Atlas result · Lean checked/);
         await details.getByRole('link',{name:group.toUpperCase()+'_'+mode+'_impossible',exact:true}).waitFor();
         await cell(group,'track-indexed').click();
-        assert.match(await cell(group,'track-indexed').textContent(),/if TC⁰ ≠ NC¹/);
+        assert.match(await cell(group,'track-indexed').textContent(),/Conditional on TC⁰ ≠ NC¹/);
       }
       await cell('a4z5','track-orderless').click();
-      assert.match(await cell('a4z5','track-orderless').textContent(),/✕Lean · new/);
+      assert.match(await cell('a4z5','track-orderless').textContent(),/✕Atlas result · Lean checked/);
     }
     await cell('a4z5','track-s4').click();
     assert.match(await details.locator('.argument').textContent(),/rational-angle/);
@@ -364,9 +364,9 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
       assert((await details.locator('dl').textContent()).includes('Model across lengths'));
     }
     await cell('xor','pause-fixed-both').click();
-    assert.match(await details.locator('.status').textContent(),/✕ Lit/);
+    assert.match(await details.locator('.status').textContent(),/✕ Derived/);
     await cell('s5','nonuniform').click();
-    assert.match(await cell('s5','nonuniform').textContent(),/if TC⁰ ≠ NC¹/);
+    assert.match(await cell('s5','nonuniform').textContent(),/Conditional on TC⁰ ≠ NC¹/);
     await details.locator('.local a[href*="NonuniformTC0.lean#L"]').waitFor();
     await cell('s5','xs-loop-log').click();
     await grid.locator('[data-product=final]').click();
@@ -440,8 +440,8 @@ const {chromium}=require(process.env.PW_MODULE || 'playwright');
     await page.locator('#output').selectOption('final');
     await page.waitForFunction(()=>document.querySelector('#selection')?.textContent.includes('Decode the last state'));
     await page.getByRole('link',{name:'Transformers',exact:true}).click();
-    await pin('Log-precision transformer · S₅ · Impossible if TC⁰ ≠ NC¹').click();
-    await page.waitForFunction(()=>document.querySelector('#selection')?.textContent.includes('if TC⁰ ≠ NC¹'));
+    await pin('Log-precision transformer · S₅ · Impossible Derived · Conditional on TC⁰ ≠ NC¹').click();
+    await page.waitForFunction(()=>document.querySelector('#selection')?.textContent.includes('Conditional on TC⁰ ≠ NC¹'));
     assert.equal(await page.locator('#task').inputValue(),'s5');
     await page.getByRole('link',{name:'Recurrent networks',exact:true}).click();
     await page.waitForFunction(()=>state.arch==='recurrent');

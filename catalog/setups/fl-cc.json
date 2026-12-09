@@ -1,0 +1,6 @@
+{
+  "id": "fl-cc",
+  "variant": "fl-cc",
+  "title": "Full softmax encoder with normalized positions and alternating sign",
+  "family": "Transformer"
+}

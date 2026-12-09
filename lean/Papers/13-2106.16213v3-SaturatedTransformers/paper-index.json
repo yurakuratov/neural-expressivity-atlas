@@ -424,6 +424,7 @@
     },
     {
       "id": "hardness",
+      "origin": "atlas",
       "name": "Circuit lower bound",
       "title": "MAJORITY outside AC⁰",
       "at": [
@@ -448,6 +449,7 @@
     },
     {
       "id": "rational-repair",
+      "origin": "atlas",
       "name": "Length-aware encoding",
       "title": "One marked position",
       "box": [
@@ -469,6 +471,7 @@
     },
     {
       "id": "resource-decoder",
+      "origin": "atlas",
       "name": "Repaired decoder",
       "title": "Recover all n input bits",
       "box": [
@@ -488,6 +491,7 @@
     },
     {
       "id": "corrected-theorem-4",
+      "origin": "atlas",
       "name": "Corrected Theorem 4",
       "title": "O(log n) weights imply O(log n) layer values",
       "box": [
@@ -509,6 +513,7 @@
     },
     {
       "id": "size-repair",
+      "origin": "atlas",
       "name": "Saturated weights",
       "title": "Tie counts give O(log n)-bit weights",
       "box": [
@@ -527,6 +532,7 @@
     },
     {
       "id": "integer-adder",
+      "origin": "atlas",
       "name": "Signed sum construction",
       "title": "Bias, add and remove the bias",
       "box": [
@@ -547,6 +553,7 @@
     },
     {
       "id": "quadratic-clock",
+      "origin": "atlas",
       "name": "Quadratic local clock",
       "title": "Language outside quadratic time",
       "at": [

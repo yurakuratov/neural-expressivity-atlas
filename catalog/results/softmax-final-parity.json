@@ -1,0 +1,26 @@
+{
+  "id": "softmax-final-parity",
+  "origin": "literature",
+  "title": "A full softmax encoder recognizes final PARITY",
+  "kind": "Construction",
+  "setups": [
+    "fl-cc"
+  ],
+  "tasks": [
+    "final-parity"
+  ],
+  "uses": [],
+  "paper": "47",
+  "locator": "PARITY proposition, parity.tex lines 199–201",
+  "claim": "One fixed two-layer, two-head encoder of width nine recognizes odd Hamming weight for binary words of arbitrary length.",
+  "correspondence": "The encoder prepends CLS and uses exact real arithmetic and positional features. Recognition thresholds the sigmoid output at one half. The margin can shrink with length.",
+  "authors": [
+    "David Chiang",
+    "Peter Cholak"
+  ],
+  "formalizers": [],
+  "reviewers": [],
+  "legacyClaims": [
+    "cc-parity"
+  ]
+}

@@ -57,7 +57,7 @@ async function main() {
       .getByRole("link", { name: /Reading the final parity bit/ })
       .click();
     assert.match(await page.locator("main").innerText(), /two-gate circuit/);
-    assert.match(await page.locator("pre").innerText(), /decidesFinalParity/);
+    assert.match(await page.locator("[data-copy] + pre").innerText(), /decidesFinalParity/);
     await page.goto(base + "compare.html?left=track-s4&right=track-s6");
     await page.locator("#rows tr").first().waitFor();
     assert.equal(await page.locator("#right").inputValue(), "track-s6");
@@ -82,6 +82,63 @@ async function main() {
         base + "docs/expressivity/papers.html#paper=" + id + "&section=map",
       );
       await page.locator("main img").first().waitFor();
+    }
+    const homeSearch = async (query, filter="") => {
+      await page.goto(base);
+      await page.getByLabel("Search the atlas").fill(query);
+      await page.getByLabel("Evidence", {exact:true}).selectOption(filter);
+      await page.locator("#matches a").first().waitFor();
+      return page.locator("#matches a");
+    };
+    for (const [query,id,label] of [
+      ["uniform_prefix_parity","prefix-xor","Atlas result · Lean checked"],
+      ["corollary_two_one","uniform-simulation","Literature result · Lean checked"],
+      ["softmax final parity","softmax-final-parity","Literature result · Awaiting Lean"],
+    ]) {
+      const matches=await homeSearch(query);
+      await matches.filter({hasText:label}).and(page.locator('[href="result-'+id+'.html"]')).click();
+      assert.match(await page.locator("main").innerText(),new RegExp(label));
+      if (id!=="softmax-final-parity") {
+        await page.getByText("Checked signature",{exact:true}).click();
+        assert(await page.getByText("Setup checked",{exact:true}).isVisible());
+      }
+    }
+    await page.goto(base+"task-final-parity.html");
+    await page.getByRole("link",{name:/full softmax encoder/i}).click();
+    assert(page.url().endsWith("/result-softmax-final-parity.html"));
+    await page.goto(base+"compare.html?left=threshold-ports");
+    await page.locator('#setup-claims a[href="result-uniform-simulation.html"]').click();
+    assert.match(await page.locator("main").innerText(),/Source setup[\s\S]+Target setup/);
+    for (const [id,proof] of [["rational","cubic_rational_ahat"],["dyadic","quadratic_dyadic_ahat"]]) {
+      await page.goto(base+"result-"+id+"-clock-obstruction.html");
+      assert(await page.getByRole("link",{name:proof,exact:true}).isVisible());
+      await page.getByRole("link",{name:"Reverse inclusion at the quadratic clock"}).click();
+      assert(await page.locator("#direction-reverse").isVisible());
+    }
+    const s4=await homeSearch("S4 final PARITY","searched");
+    await s4.filter({hasText:"Can S4 compute final PARITY"}).click();
+    assert.match(await page.locator("#s4-final-parity").innerText(),/2026-12-06/);
+    for (const [filter,label] of [["unknown","No search recorded"],["open","Reported open"],["awaiting","Literature result · Awaiting Lean"]]) {
+      const matches=await homeSearch("",filter);
+      assert((await matches.allTextContents()).every(text=>text.includes(label)));
+    }
+    const conditional=await homeSearch("A5 prefix full attention","conditional");
+    await conditional.and(page.locator('[href="result-cell-tracking-track-indexed-a5-prefix.html"]')).click();
+    assert.match(await page.locator("main").innerText(),/Conditional on TC⁰ ≠ NC¹/);
+    await page.getByRole("link",{name:/exact model and task/}).click();
+    assert.match(await page.locator("#detail").innerText(),/TC⁰ ≠ NC¹/);
+    await page.goto(base+"docs/expressivity/index.html#map=tracking&output=prefix&filter=frontier");
+    assert.match(await page.locator("#summary").innerText(),/60 unconditional · 10 conditional \/ 108/);
+    assert.equal(await page.locator(".hit:has(.condition)").count(),10);
+    await page.locator("#filter").selectOption("conditional");
+    assert.equal(await page.locator(".hit").count(),10);
+    for(const [row,col,label,id] of [["t01","uniform","Literature result · Lean checked","uniform-simulation"],
+                                     ["track-indexed","xor","Atlas result · Lean checked","prefix-xor"]]){
+      await page.goto(base+"docs/expressivity/index.html#map="+(row==="t01"?"circuits":"tracking")+
+        "&output=prefix&panel=cell&row="+row+"&column="+col);
+      assert((await page.locator("#detail .badge").innerText()).includes(label));
+      await page.locator('#detail a[href="../../result-'+id+'.html"]').click();
+      assert((await page.locator("main").innerText()).includes(label));
     }
     assert.deepEqual(errors, []);
   } finally {

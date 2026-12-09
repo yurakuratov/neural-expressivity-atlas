@@ -1,10 +1,13 @@
 """Exercise rejection paths without touching any live source or result."""
 import json
 import sys
+import shutil
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
-from registry import ROOT, location
+from registry import ROOT, location, expected_contract, checked_results, load
+from build_site import build
 
 sys.path.insert(0, str(ROOT / 'docs/expressivity'))
 from build_papers import audit_record
@@ -17,6 +20,64 @@ class RejectionTests(unittest.TestCase):
         record['declaration'] += '_missing'
         with self.assertRaisesRegex(ValueError, 'Expected one theorem'):
             location(record)
+
+    def test_registered_endpoints_and_semantics(self):
+        contracts=json.loads((ROOT/'catalog/contracts.json').read_text())
+        records=load()['results']
+        for key,wrong in [('dyadic-clock-obstruction','rational-clock'),
+                          ('rational-clock-obstruction','dyadic-clock')]:
+            with self.assertRaisesRegex(ValueError,'Setup does not match'):
+                expected_contract(dict(records[key],setups=[wrong]),contracts)
+        sim=records['uniform-simulation']
+        endpoints=sim['endpoints']
+        with self.assertRaisesRegex(ValueError,'Setup does not match'):
+            expected_contract(dict(sim,endpoints=dict(source=endpoints['target'],
+                                                        target=endpoints['source'])),contracts)
+
+    def test_published_claim_keeps_url_and_credit_when_formalized(self):
+        receipt=checked_results('',required=True)
+        key='fixture-parity'
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            catalog=path/'catalog'
+            shutil.copytree(ROOT/'catalog',catalog)
+            record=catalog/'results'/f'{key}.json'
+            full=json.loads((catalog/'results/finite-word-parity.json').read_text())
+            paper='fixture'
+            (catalog/'papers/fixture.json').write_text(json.dumps(dict(
+                id=paper,title='Fixture paper',version='v1',viewer=False,
+                recordUrl='https://example.org/fixture/v1',pdf='https://example.org/fixture/v1.pdf',
+                archiveStem='fixture')))
+            full.update(id=key,origin='literature',paper=paper,locator='Theorem 1',
+                        authors=['Fixture paper authors'])
+            # This fixture attaches exactly the proposition/declaration already checked by Lean.
+            receipt[key]=receipt['finite-word-parity']
+            draft=dict(full)
+            for field in ('module','declaration','contract','formalizers'):
+                del draft[field]
+            for stage,row,status in [('before',draft,'Literature result · Awaiting Lean'),
+                                     ('after',full,'Literature result · Lean checked')]:
+                record.write_text(json.dumps(row))
+                output=path/stage
+                output.mkdir()
+                verified=receipt.copy()
+                if stage=='before': del verified[key]
+                with patch('build_site.load',return_value=load(catalog)), patch('build_site.checked_results',return_value=verified):
+                    build(output,'')
+                url=f'result-{key}.html'
+                page=(output/url).read_text()
+                self.assertIn(status,page)
+                self.assertIn('Fixture paper authors',page)
+                self.assertIn('No independent review recorded',page)
+                self.assertIn(url,(output/'source-fixture.html').read_text())
+                variants=json.loads((output/'architectures.json').read_text())['variants']
+                self.assertIn(url,(output/'task-final-parity.html').read_text())
+                for setup in row['setups']:
+                    self.assertIn(key,[r['id'] for r in variants[setup]['claims']])
+                entries=json.loads((output/'search.json').read_text())
+                self.assertEqual(next(r['label'] for r in entries if r['url']==url),status)
+
+                self.assertEqual('Checked signature' in page,stage=='after')
 
     def test_moved_published_statement(self):
         folder = next((ROOT/'lean/Papers').glob('01-*'))

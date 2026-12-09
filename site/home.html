@@ -20,7 +20,11 @@
     type="search"
     placeholder="Try PARITY, S4, or saturated attention"
   />
-  <ul class="search-results" id="matches" aria-live="polite"></ul>
+  <label for="evidence-filter">Evidence</label>
+  <select id="evidence-filter"><option value="">All evidence</option>$filters</select>
+  <p id="match-count" role="status"></p>
+  <ul class="search-results" id="matches" ></ul>
+  <button id="more-results" hidden>Show more results</button>
 </section>
 <section class="section">
   <h2>Research collections</h2>

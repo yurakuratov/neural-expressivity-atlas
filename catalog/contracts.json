@@ -1,0 +1,62 @@
+{
+  "effectiveToThreshold": {
+    "proposition": "Threshold.Layout.TapeWriter.UniformTransformer.effectiveToThreshold",
+    "kind": "Simulation",
+    "setups": [
+      "effective",
+      "threshold-ports"
+    ],
+    "tasks": [],
+    "endpoints": {
+      "source": "effective",
+      "target": "threshold-ports"
+    }
+  },
+  "indexedPrefixes": {
+    "proposition": "Research.ParityUniform.indexedPrefixes",
+    "kind": "Construction",
+    "setups": [
+      "effective",
+      "indexed-xor"
+    ],
+    "tasks": [
+      "prefix-parity"
+    ]
+  },
+  "indexedDecision": {
+    "proposition": "Research.ParityDecision.indexedDecision",
+    "kind": "Construction",
+    "setups": [
+      "indexed-xor"
+    ],
+    "tasks": [
+      "final-parity"
+    ]
+  },
+  "finiteWordDecision": {
+    "proposition": "NNExpressivity.finiteWordDecision",
+    "kind": "Construction",
+    "setups": [
+      "indexed-xor"
+    ],
+    "tasks": [
+      "final-parity"
+    ]
+  },
+  "rationalObstruction": {
+    "proposition": "Saturated.QuadraticClock.rationalObstruction",
+    "kind": "Counterexample",
+    "setups": [
+      "rational-clock"
+    ],
+    "tasks": []
+  },
+  "dyadicObstruction": {
+    "proposition": "Saturated.DyadicClock.dyadicObstruction",
+    "kind": "Counterexample",
+    "setups": [
+      "dyadic-clock"
+    ],
+    "tasks": []
+  }
+}

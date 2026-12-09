@@ -38,7 +38,7 @@ const path=require('path'), assert=require('assert/strict');
     await page.locator('#close').click();
     for(const [column,theorem,variant,rule] of [['tc','Theorem 1 [01]','nonuniform','for all sufficiently large n'],['uniform','Theorem 2 [01]','effective','2(s(n) + 1)']]){
       const cell=transformer.locator('[data-cell="t01/'+column+'"]');
-      assert.equal((await cell.innerText()).replace(/\s+/g,''),'✓Lean');
+      assert.equal((await cell.innerText()).replace(/\s+/g,''),'✓Literatureresult·Leanchecked');
       await cell.click();
       const assumptions=page.locator('#detail section').filter({has:page.getByRole('heading',{name:'Lean assumptions · '+theorem,exact:true})});
       assert((await assumptions.innerText()).includes(rule));

@@ -31,7 +31,13 @@ jobs:
         run: lake exe cache get Mathlib.Tactic
       - name: Build library, inspect axioms, and compile downstream example
         run: python3 scripts/check_lean.py
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lean-verification
+          path: .lake/verification/atlas-claims.json
+          include-hidden-files: true
   site:
+    needs: lean
     name: Audit sources and test Pages
     runs-on: ubuntu-latest
     steps:
@@ -43,8 +49,12 @@ jobs:
       - run: npm ci
       # Hosted Ubuntu already supplies Chrome and its system libraries.
       - run: npx playwright install --only-shell chromium
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: lean-verification
+          path: .lake/verification/
       - name: Verify source checksums and locators, then build the site
-        run: python3 scripts/build_site.py
+        run: python3 scripts/build_site.py --require-verification
       - name: Check evidence and navigation
         run: |
           python3 scripts/test_rejections.py

@@ -18,8 +18,17 @@
   "paper": "13",
   "locator": "Theorem 2 and Appendix C",
   "authors": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "origin": "atlas",
+  "contract": "dyadicObstruction",
+  "sourceAuthors": [
     "William Merrill",
     "Ashish Sabharwal",
     "Noah A. Smith"
+  ],
+  "auditItem": "theorem-2-dyadic",
+  "legacyClaims": [
+    "r13-f-quadratic"
   ]
 }

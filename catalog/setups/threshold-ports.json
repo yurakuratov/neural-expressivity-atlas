@@ -1,0 +1,11 @@
+{
+  "id": "threshold-ports",
+  "title": "Logspace-uniform polynomial-size threshold circuits with designated output ports",
+  "family": "Threshold circuit",
+  "paper": "01",
+  "fields": {
+    "read": "Designated final-state bit ports",
+    "depth": "At most 3 + 49 times the transformer layer count at each designated port",
+    "dependence": "One fixed logspace generator for every unary input length"
+  }
+}

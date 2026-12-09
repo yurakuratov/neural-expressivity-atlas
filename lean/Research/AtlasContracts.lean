@@ -1,0 +1,95 @@
+import NNExpressivity
+import Papers.«13-2106.16213v3-SaturatedTransformers».lean.DyadicQuadraticClock
+
+/-! Expected propositions for public claim interfaces. These definitions refer to model
+and task semantics independently of the proofs registered in the catalog. -/
+
+namespace Threshold.Layout.TapeWriter.UniformTransformer
+open SharedDNF (Word)
+open SharedDNF.Transformer (Layer)
+open SharedDNF.AttentionHead (Arithmetic)
+open FloatAccumulator (width)
+open SharedDNF.UniformDNF.Controller.CounterMachine
+open ScoreWires (WidthRule)
+open Dimensions (ScoreMachine Formula fields)
+open TransformerSetup (budget setup_frame)
+
+def effectiveToThreshold : Prop :=
+    ∀ (r : WidthRule) (k : Nat) (hs : List Nat) (embedding : ScoreMachine)
+    (δ : LocalBanks.Stage → ScoreMachine) (scale : Nat),
+    ∃ A P, Polynomial P ∧ ∀ (xs : List Unit) (φ : Word k → Nat → Word (width (r.bits xs.length)))
+      (op : Arithmetic (width (r.bits xs.length))) (layers : List (Layer (r.bits xs.length))),
+      layers.map Layer.heads=hs → LocalBanks.Computes xs.length k (r.bits xs.length) embedding δ scale φ op layers →
+      let n := xs.length
+      let C := SharedDNF.Transformer.circuit n φ op layers
+      (fullGenerator r k hs embedding δ).Emits xs (A*(n.log2+2)+2) (Prefix.encode (compile C)) ∧
+      n*k+1+C.size≤P n ∧ ∀ i : Fin (n*width (r.bits n)),
+      (∀ x, Prefix.eval (compile C) x (port C i)=SharedDNF.Transformer.run op layers (SharedDNF.Transformer.embedded φ x) i) ∧
+      Prefix.levels (compile C) (port C i)≤3+49*hs.length
+
+end Threshold.Layout.TapeWriter.UniformTransformer
+
+namespace Research.ParityUniform
+open Threshold Threshold.Layout
+open TapeWriter.UniformTransformer (fullGenerator corollary_two_one)
+open SharedDNF (Word)
+open SharedDNF.Transformer (Layer)
+open FloatAccumulator (width)
+open Threshold.Prefix.PositionAttention (precision)
+open ParityBitModel ParityLocalWords
+
+def indexedPrefixes : Prop :=
+    ∃ A P, Polynomial P ∧ ∀ xs : List Unit, let n := xs.length
+      generator.Emits xs (A*(n.log2+2)+2) (Prefix.encode (compile (net n))) ∧
+      n*1+1+(net n).size≤P n ∧ ∀ i : Fin n,
+        Prefix.levels (compile (net n)) (prefixPort i)≤52 ∧
+        ∀ x : Nat → Bool, Prefix.eval (compile (net n)) (raw x) (prefixPort i)=
+          NNExpressivity.prefixParity x i.val
+
+end Research.ParityUniform
+
+namespace Research.ParityDecision
+open Threshold Threshold.Layout Threshold.Layout.TapeWriter
+open SharedDNF.UniformDNF.Controller.CounterMachine
+open ParityBitModel ParityUniform
+open FloatAccumulator (width)
+open Threshold.Prefix.PositionAttention (precision)
+open TransformerSetup (budget setup_frame)
+
+def indexedDecision : Prop :=
+    ∃ A P, Polynomial P ∧ ∀ xs : List Unit, let n := xs.length
+      let c := decision n
+      (∃ stop, Steps (physicalStep writer.program) (Within (A*(n.log2+2)+2))
+        (encode ((cold xs).atPC (writer.asm Fin.succ 0).entry))
+        ((Prefix.encode c.2).map symbol) stop ∧ physicalStep writer.program stop=none) ∧
+      c.1+1≤P n ∧ Prefix.levels c.2 (Fin.last c.1)≤52 ∧
+      ∀ x : Nat → Bool, Prefix.readCVP (Prefix.cvp c.2 (raw x)) =
+        some (NNExpressivity.finalParity ((List.range n).map x))
+
+end Research.ParityDecision
+
+namespace NNExpressivity
+
+def finiteWordDecision : Prop :=
+    ∀ (xs : List Bool),
+    Threshold.Prefix.readCVP (Threshold.Prefix.cvp (decision xs.length).2
+      (Research.ParityBitModel.raw (fun i => xs[i]?.getD false))) = some (finalParity xs)
+
+end NNExpressivity
+
+namespace Saturated.QuadraticClock
+open Turing.MultiTapeTM ComputableInDegree Cslib.Complexity
+
+def rationalObstruction : Prop :=
+    ∃ M : TwoLayerRational, M.LocalClocks ∧
+      {w | M.eval w = true} ∉ DTIME encBits (fun n => n^2)
+
+end Saturated.QuadraticClock
+
+namespace Saturated.DyadicClock
+open QuadraticClock Finset Turing.MultiTapeTM ComputableInDegree Cslib.Complexity
+
+def dyadicObstruction : Prop :=
+    ∃ M : Recognizer, M.Certified ∧ {w | M.eval w = true} ∉ DTIME encBits (fun n => n^2)
+
+end Saturated.DyadicClock

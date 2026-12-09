@@ -1,17 +1,21 @@
 """Check the library, public catalog declarations, and downstream client."""
+import json
 import re
 import subprocess
 import os
 import tempfile
 from pathlib import Path
-from registry import ROOT, load
+from registry import ROOT, RECEIPT, expected_contract, load, verification_digest
 
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 
 def main():
     registry = load()
-    results = list(registry['results'].values())
+    results = [r for r in registry['results'].values() if r.get('declaration')]
+    contracts = json.loads((ROOT/'catalog/contracts.json').read_text())
+    digest = verification_digest()
+    evidence = {}
     subprocess.run(['lake','build'], cwd=ROOT, check=True)
     modules = []
     for path in sorted((ROOT/'lean').rglob('*.lean')):
@@ -22,7 +26,15 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         file = Path(tmp) / 'Audit.lean'
         checks = (ROOT/'scripts/audit_theorems.lean').read_text()
-        file.write_text('\n'.join(['import '+m for m in modules] + [checks] +
+        probes = []
+        for r in results:
+            name = r['declaration']
+            if r.get('contract'):
+                prop = expected_contract(r, contracts)
+                probes.append(f"example : {prop} := @{name}")
+            probes += [f'#eval IO.println "BEGIN {name}"', f'#check @{name}',
+                       f'#eval IO.println "END {name}"']
+        file.write_text('\n'.join(['import '+m for m in modules] + [checks] + probes +
                                   ['#print axioms '+n for n in names])+'\n')
         out = subprocess.check_output(['lake','env','lean',str(file)],cwd=ROOT,text=True)
         print(next(line for line in out.splitlines() if line.startswith('Audited ')))
@@ -33,8 +45,21 @@ def main():
             used = {ax.strip() for ax in report[1].split(',')} if report[1] else set()
             if used - ALLOWED:
                 raise ValueError(f'Unexpected axioms for {name}: {used - ALLOWED}')
+        for r in results:
+            name = r['declaration']
+            signature = out.split(f'BEGIN {name}\n',1)[1].split(f'\nEND {name}',1)[0]
+            evidence[r['id']] = dict(declaration=name, signature=signature,
+                                     contract=r.get('contract'))
     subprocess.run(['lake','-d','examples/downstream','build'], cwd=ROOT, check=True,
                    env={**os.environ, 'MATHLIB_NO_CACHE_ON_UPDATE':'1'})
+    if verification_digest() != digest:
+        raise RuntimeError('Verification inputs changed during the build')
+    revision = os.getenv('GITHUB_SHA') or subprocess.check_output(
+        ['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    RECEIPT.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w',dir=RECEIPT.parent,delete=False) as tmp:
+        json.dump(dict(digest=digest, revision=revision, results=evidence), tmp)
+    Path(tmp.name).replace(RECEIPT)
     print(f'Checked {len(names)} registered declarations and the downstream client.')
 
 

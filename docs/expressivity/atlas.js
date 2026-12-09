@@ -9,6 +9,9 @@ const caption = p => predicates[p][2] || predicates[p][1];
 const special = (map,p) => Object.keys(slices).find(k=>slices[k].map===map && slices[k].predicate===p);
 let state, grid, focused;
 
+for(const [key,label] of Object.entries(evidenceLabels)){
+  if(!['na','pending'].includes(key))$('filter').add(new Option(label,key));
+}
 function readState() {
   const q=new URLSearchParams(location.hash.slice(1));
   const map=Object.hasOwn(maps,q.get('map'))?q.get('map'):'recurrent';
@@ -17,7 +20,7 @@ function readState() {
   const modelAxis=q.get('view')==='assumptions' && q.get('orientation')==='reversed'?'column':'row';
   if(map==='circuits' && ['nonuniform','effective'].includes(q.get(modelAxis)))q.set(modelAxis,'t01');
   return {map,predicate,output:map==='tracking'&&q.get('output')==='prefix'?'prefix':'final',view:map!=='tracking'&&q.get('view')==='assumptions'?'assumptions':'capabilities',
-    flip:q.get('orientation')==='reversed',filter:['frontier','targets','issues'].includes(q.get('filter'))?q.get('filter'):'all',
+    flip:q.get('orientation')==='reversed',filter:['frontier','targets','issues',...Object.keys(evidenceLabels)].includes(q.get('filter'))?q.get('filter'):'all',
     row:q.get('row')||'',col:q.get('column')||'',panel:q.get('panel')||'',item:q.get('item')||''};
 }
 function fragment(s) {
@@ -89,12 +92,15 @@ function prose(str) {
 }
 function dl(fields){return '<dl>'+Object.entries(fields).map(([k,v])=>'<dt>'+enc(k)+'</dt><dd>'+prose(v)+'</dd>').join('')+'</dl>';}
 function badge(cell, showTheorem=false){
-  const [symbol,label]=statusInfo[cell.kind];
-  return '<b class="symbol">'+symbol+'</b>'+(label?'<small>'+label+(cell.research?' · new':'')+'</small>':'')+(cell.condition?'<small class="condition">'+enc(cell.condition)+'</small>':'')+(showTheorem && cell.theorem?'<span class="cell-theorem">'+enc(cell.theorem)+'</span><small class="cell-scope">'+enc(cell.scope)+'</small>':'')+(cell.issue?' <span class="issue" title="Issue in the printed argument">⚑</span>':'');
+  const [symbol]=statusInfo[cell.kind];
+  const label=evidenceLabels[cellEvidence(cell)];
+  return '<b class="symbol">'+symbol+'</b>'+(label?'<small>'+label+'</small>':'')+(cell.condition?'<small class="condition">'+enc(premiseText(cell.condition))+'</small>':'')+(showTheorem && cell.theorem?'<span class="cell-theorem">'+enc(cell.theorem)+'</span><small class="cell-scope">'+enc(cell.scope)+'</small>':'')+(cell.issue?' <span class="issue" title="Issue in the printed argument">⚑</span>':'');
 }
 function hit(c) {
-  if(state.filter==='frontier')return ['open','searched','unknown'].includes(c.kind);
-  if(state.filter==='targets')return ['lit','no-lit'].includes(c.kind) || c.kind.includes('chain')&&c.ids.some(id=>evidence.claims[id].lean==='Unformalized');
+  if(state.filter==='conditional')return !!c.condition;
+  if(Object.hasOwn(evidenceLabels,state.filter))return cellEvidence(c)===state.filter;
+  if(state.filter==='frontier')return !!c.condition || ['open','searched','unknown'].includes(c.kind);
+  if(state.filter==='targets')return cellEvidence(c)==='awaiting' || c.kind.includes('chain')&&c.ids.some(id=>evidence.claims[id].lean==='Unformalized');
   if(state.filter==='issues')return !!c.issue;
   return true;
 }
@@ -159,7 +165,7 @@ function render(){
     const label=group||grid.axes[1],last=grps.at(-1);
     if(last?.label===label)last.count++;else grps.push({label,count:1});
   }
-  let known=0,highlight=0;
+  let known=0,conditional=0,highlight=0;
   if(domain==='formal' && cap) $('settings').innerHTML='<div class="fixed">Survey guide · <a href="papers.html#paper=45">Strobl et al. v3</a>. Each filled cell links to its primary theorem or checked proof.</div>';
   $('matrix').innerHTML='<thead><tr><th rowspan="2" class="corner" scope="col">'+enc(grid.axes[0])+'</th>'+
     grps.map(g=>{
@@ -171,15 +177,16 @@ function render(){
       const rowModel=cap||!state.flip&&!special(state.map,state.predicate)?modelRows[r]:null;
       const title=rowModel?'<button data-action="'+(specVariant(r)?'variant':'model')+'" data-value="'+r+'">'+enc(name)+'<small>'+enc(rowModel.base.toUpperCase())+'</small></button>':'<span style="display:block;padding:10px">'+enc(name)+'</span>';
       return '<tr><th class="rowtitle" scope="row">'+title+'</th>'+grid.cols.map(([c,col])=>{
-        const cell=grid.get(r,c);if(!['na','open','searched','unknown'].includes(cell.kind))known++;
+        const cell=grid.get(r,c);if(cell.condition)conditional++;
+        else if(!['na','open','searched','unknown'].includes(cell.kind))known++;
         if(hit(cell))highlight++;
-        return '<td><button class="cell '+cell.kind+(state.filter==='all'?'':hit(cell)?' hit':' dim')+'" data-cell="'+enc(r+'/'+c)+'" aria-label="'+enc(name+' · '+col+' · '+statusInfo[cell.kind][2]+(cell.condition?' '+cell.condition:''))+'">'+badge(cell)+'</button></td>';
+        return '<td><button class="cell '+cell.kind+(state.filter==='all'?'':hit(cell)?' hit':' dim')+'" data-cell="'+enc(r+'/'+c)+'" aria-label="'+enc(name+' · '+col+' · '+evidenceText(cellEvidence(cell),cell.condition)+' · '+statusInfo[cell.kind][2])+'">'+badge(cell)+'</button></td>';
       }).join('')+'</tr>';
     }).join('')+'</tbody>';
-  $('summary').textContent=known+' settled / '+grid.rows.length*grid.cols.length+' cells'+(state.filter==='all'?'':' · '+highlight+' highlighted');
+  $('summary').textContent=known+' unconditional · '+conditional+' conditional / '+grid.rows.length*grid.cols.length+' cells'+(state.filter==='all'?'':' · '+highlight+' highlighted');
   $('relations').hidden=domain!=='sequence';
   $('key').innerHTML=['lean','no-lean','lit','no-lit','chain','no-chain','open','searched','unknown','na'].map(k=>{
-    const [s,l,title]=statusInfo[k];return '<span class="key"><b class="'+k+'">'+s+' '+l+'</b>'+enc(title)+'</span>';
+    const [s,,title]=statusInfo[k], l=evidenceLabels[cellEvidence({kind:k})];return '<span class="key"><b class="'+k+'">'+s+' '+l+'</b>'+enc(title)+'</span>';
   }).join('')+'<span class="key">⚑ Printed proof issue</span>';
   $('column-guide').innerHTML=columnGuide(state,grid);
   syncDrawer();
@@ -211,7 +218,8 @@ function primary(id,key){
 function claimBody(id) {
   const c=evidence.claims[id];
   const key=c.citation.match(/REFERENCES\.md#([a-z0-9-]+)/)?.[1];
-  return section(c.label,paragraph(c.statement)+paragraph(c.citation)+primary(id,key))+
+  return section(c.label,paragraph(evidenceLabels[claimEvidence(id)])+
+    (['atlas','literature'].includes(claimEvidence(id)) && !registeredLinks([id]).length ? paragraph('Lean declaration checked · Setup check pending') : '')+paragraph(c.statement)+paragraph(c.citation)+primary(id,key))+
     dl({[id.startsWith('new-') || ['r13-quadratic','r13-cubic','r13-f-quadratic','r13-f-cubic'].includes(id)?'Project argument':'Printed argument']:c.audit,'Local Lean evidence':c.lean,'Next obligation':c.next})+
     section('Theorem model',claimVariants[id].map(variantLink).join(''))+
     (key?'<details><summary>Primary source and theorem locations</summary>'+paragraph(evidence.references[key])+'</details>':'');
@@ -264,7 +272,7 @@ function modelBody(r) {
   return cardBody(v.base,v);
 }
 function gapBody(id){
-  const [question,status,next]=evidence.gaps[id];return paragraph(question)+dl({'Search or proof status':status,'What would settle it':next});
+  const [question,status,next]=evidence.gaps[id];return (gapEvidence[id]?paragraph(evidenceLabels[gapEvidence[id]]):'')+paragraph(question)+dl({'Search or proof status':status,'What would settle it':next});
 }
 function comparison(r,c,nr,nc){
   const terms=[];
@@ -284,12 +292,13 @@ function comparison(r,c,nr,nc){
 function nearby(r,c){
   const known=[];
   for(const [nr] of grid.rows)for(const [nc] of grid.cols){
-    if(['unknown','open','searched','na'].includes(grid.get(nr,nc).kind))continue;
+    const cell=grid.get(nr,nc);
+    if(cell.condition || ['unknown','open','searched','na'].includes(cell.kind))continue;
     const diff=comparison(r,c,nr,nc);
     known.push({nr,nc,diff,score:(grid.pred(r,c)===grid.pred(nr,nc)?0:1000)+diff.length});
   }
   known.sort((a,b)=>a.score-b.score);
-  if(!known.length)return '<p>No settled comparison is indexed in this slice.</p>';
+  if(!known.length)return '<p>No unconditional comparison is indexed in this slice.</p>';
   const {nr,nc,diff}=known[0];
   return button('Inspect '+grid.rows.find(x=>x[0]===nr)[1]+' · '+grid.cols.find(x=>x[0]===nc)[1],'cell',nr+'/'+nc)+
     '<details open><summary>Differences in the catalog</summary><ul>'+diff.map(s=>'<li>'+prose(s)+'</li>').join('')+'</ul></details>';
@@ -329,12 +338,20 @@ function cellBody(r,c) {
   if(state.map==='tracking'&&cell.kind==='unknown'&&!trackingTasks[p].decision)out+=paragraph('The indexed TC⁰ upper bound constrains the model. Membership of this task in TC⁰ alone provides neither a construction nor an impossibility result for this architecture.');
   if(cell.note)out+=paragraph(cell.note);
   if(cell.kind==='unknown')out+=paragraph('Valid setting awaiting a literature search. No verdict is recorded for this predicate.');
+  if(cell.condition && state.view==='capabilities' && globalThis.atlasCatalog)
+    out+=section('Conditional result','<a href="../../'+enc(conditionalPage(state.map,r,c,state.map==='tracking'?state.output:''))+'">Read the result and its premises</a>');
+  const claims=registeredLinks(cell.ids);
+  if(claims.length)out+=section('Registered claims',claims.map(id=>{
+    const r=globalThis.atlasCatalog.results[id];
+    return '<p><a href="../../result-'+enc(id)+'.html">'+enc(r.title)+'</a> · '+enc(r.label)+'</p>';
+  }).join(''));
+  else if(['atlas','literature'].includes(cellEvidence(cell)))out+=paragraph('Lean declaration checked · Setup check pending');
   if(cell.steps)out+=section('Derivation','<ol>'+cell.steps.map(s=>'<li>'+prose(s)+'</li>').join('')+'</ol>');
   if(cell.gap)out+=section('Research record',gapBody(cell.gap));
   for(const id of cell.ids||[])out+=claimBody(id);
   if(cell.issueRefs)out+=section('Published disagreement',cell.issueRefs.map(([label,href])=>paragraph('['+label+']('+href+')')).join(''));
   else if(cell.issue)out+=section('Related evidence',button('Restricted rational routing','claim','r01-route')+button('Independent general evaluator','claim','r01-cvp'));
-  if(['unknown','open','searched'].includes(cell.kind))out+=section('Nearest settled cell',nearby(r,c));
+  if(['unknown','open','searched'].includes(cell.kind))out+=section('Nearest unconditional result',nearby(r,c));
   if(cell.gap==='g-vector')out+=section('Other vector-feedback bounds',button('Polynomial width · O(log n) steps','claim','xs-log')+button('Mixed tags and vectors · RAM','claim','ram-sim')+button('Polynomial deadline · NoPE','claim','yg-nope')+button('Bounded-context graph task','claim','zhu-graph'));
   if(state.map==='tracking'){
     out+=section('Task and complexity',button(trackingTasks[p].name+' · '+trackingTasks[p].bound,'task',p));

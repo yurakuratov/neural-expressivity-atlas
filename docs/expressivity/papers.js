@@ -45,9 +45,9 @@ function inline(text,audit) {
 }
 function tags(r){
   if(['pending','partial','literature','obstruction'].includes(r.verdict || r.status))
-    return '<span class="paper-tag">'+({pending:'Awaiting Lean',partial:'Partial proof',literature:'Literature prerequisite',obstruction:'Checked proof issue'}[r.verdict || r.status])+'</span>';
+    return '<span class="paper-tag">'+({pending:evidenceLabels.awaiting,partial:'Partial proof',literature:'Literature prerequisite · Awaiting Lean',obstruction:'Checked proof issue'}[r.verdict || r.status])+'</span>';
   const issue=(r.verdict || r.status)==='counterexample';
-  return '<span class="paper-tag '+(issue?'error':'proved')+'">'+(issue?'× Checked counterexample':'✓ Proved in Lean')+'</span>'+
+  return '<span class="paper-tag '+(issue?'error':'proved')+'">'+((issue?'Counterexample · ':'')+evidenceLabels[paperEvidence(r)])+'</span>'+
     (r.correction?'<span class="paper-tag repair">Corrected statement proved</span>':'')+
     (r.alternative?'<span class="paper-tag repair">'+(r.alternative==='generator'?'Alternative Lean construction':'Independent Lean proof')+'</span>':'');
 }
@@ -91,7 +91,7 @@ function surveyTable() {
       const row=modelRows[id];
       const cells=columns.map(column=>{
         const url=new URLSearchParams({map:row.map,row:id,column,panel:'cell'});
-        const [symbol,label]=statusInfo[row.cells[column].kind];
+        const [symbol]=statusInfo[row.cells[column].kind], label=evidenceText(cellEvidence(row.cells[column]),row.cells[column].condition);
         return anchor('index.html#'+url,symbol+' '+label+' · '+predicates[column][1]);
       });
       const cited=papers[source.slice(1)];
@@ -178,8 +178,12 @@ function itemPage(p,r){
     if(r.remaining)body+='<h3>Remaining question</h3><p>'+esc(r.remaining)+'</p>';
   }else if(r.source)body+=tags(r)+'<p>'+esc(r.claim)+'</p>'+texSource(r.source);
   else body+='<p>Alternative Lean construction</p>';
+  if(['atlas','literature'].includes(paperEvidence(r)) &&
+      !Object.values(globalThis.atlasCatalog?.results || {}).some(record=>
+        record.paper===p.number && record.item===r.id && record.verification==='Setup checked'))
+    body+='<p>Lean declaration checked · Setup check pending</p>';
   if(r.links?.length)body+='<div class="source-links">'+r.links.map(([label,href])=>anchor(href,label)).join('')+'</div>';
-  for(const d of r.directions || [])body+='<h3>'+esc(d.name)+'</h3><p><strong>'+esc(d.status)+'.</strong> '+esc(d.text)+'</p>'+anchor(a.declarations[d.proof].href,'Lean proof · '+d.proof)+texSource(d.source);
+  for(const d of r.directions || [])body+='<h3 id="direction-'+(d.mapRelation==='TIME ⊆ AHAT'?'reverse':'upper')+'">'+esc(d.name)+'</h3><p><strong>'+esc(d.status)+'.</strong> '+esc(d.text)+'</p>'+anchor(a.declarations[d.proof].href,'Lean proof · '+d.proof)+texSource(d.source);
   for(const id of r.related || [])body+=nodeLink(p,allNodes(p).find(n=>n.id===id));
   for(const src of r.passages || [])body+=texSource(src);
   body+='<h3>Lean declarations</h3>'+leanDetails(p,r.refs.filter(ref=>!r.correction?.includes(ref)));
@@ -206,12 +210,18 @@ function renderPapers(){
     else if(section==='definitions' && p.audit)body=definitions(p);
     else if(section==='map' && p.audit)body=mapPage(p);
     else body=overview(p);
+    const registered=Object.entries(globalThis.atlasCatalog?.results || {}).filter(([,r])=>
+      r.paper===p.number && (!item || r.item===item.id));
+    if(registered.length)body+='<h2>Registered claims</h2><ul>'+registered.map(([id,r])=>
+      '<li>'+anchor('../../result-'+id+'.html',r.title)+' · '+esc(r.label)+' · '+esc(r.verification)+'</li>').join('')+'</ul>';
     main.innerHTML=header(p,section,item)+'<div class="paper-body">'+body+'</div>';
+    if(item && q.get('direction')==='reverse') document.getElementById('direction-reverse')?.scrollIntoView();
     document.title=(item?item.name+' · ':'')+p.title+' · Expressivity Atlas';
   }
 }
 window.addEventListener('hashchange',()=>{
   renderPapers();
+  if(new URLSearchParams(location.hash.slice(1)).get('direction')==='reverse') return;
   const heading=document.querySelector('.item-title h2') || document.querySelector('.paper-title h1');
   heading.tabIndex=-1;
   heading.focus({preventScroll:true});

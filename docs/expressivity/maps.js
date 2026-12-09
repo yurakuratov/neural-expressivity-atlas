@@ -87,7 +87,7 @@ row('attention','indexed-counter','Indexed rounded head','t01','One binary prefi
 row('attention','unique','Generalized unique hard attention','t-gu','Full mask, leftmost maximizer, arbitrary activation set.',{ac:yes('haf-ac')});
 row('attention','strict','Strict hard attention','t-star','One-sided strict masks, deterministic ties and no PE.',{star:yes('yca-star')});
 row('attention','finite','Fixed-precision soft attention','t-fp','Strict past access, EOS readout, LC numerical idealization.',{past:yes('lc-past')});
-row('attention','monoid','Monoid AHAT','t06','Causal averaging-hard attention, log precision.',{soluble:yes('r06-sol'),converse:yes('r06-conv')});
+row('attention','monoid','Monoid AHAT','t06','Causal averaging-hard attention, log precision.',{soluble:yes('r06-sol'),converse:{...yes('r06-conv'),condition:'if TC⁰ ≠ NC¹'}});
 row('attention','softmonoid','Monoid softmax transformer','r06-soft','Replace averaging hard attention by softmax in paper 06’s log-precision comparison (SMATℓ).',{soluble:{kind:'open',gap:'g-monoid',note:'Reported unresolved in paper 06 v1 (2026), discussion of log-precision SMAT. This is a dated status.'}});
 modelRows.softmonoid.cells.converse=yes('soft-sol-upper');
 row('decoding','tokenlog','Token decoder · log steps','t03-tm','Strict saturated causal, BOS, no PE, O(log n) intermediate tokens.',{space:yes('r03-space'),linear:yes('r03-space'),time:yes('r03-time')});
@@ -245,6 +245,65 @@ const statusInfo={
   open:['?','Open','Cited open problem'],searched:['◇','Searched','Search recorded'],
   unknown:['·','','Uninvestigated'],na:['—','','Inapplicable']
 };
+
+// Stable evidence keys are shared by the grid, the static catalog and site search.
+const evidenceLabels = {
+  atlas: 'Atlas result · Lean checked',
+  literature: 'Literature result · Lean checked',
+  awaiting: 'Literature result · Awaiting Lean',
+  derived: 'Derived',
+  open: 'Reported open',
+  searched: 'Searched · No matching result',
+  unknown: 'No search recorded',
+  conditional: 'Conditional',
+  pending: 'Declaration verification pending',
+  na: 'Not applicable'
+};
+const auditContributions = new Set(['r01-emb','r01-route','r13-quadratic','r13-f-quadratic','r13-cubic','r13-f-cubic']);
+function cellEvidence(cell) {
+  if (['lean','no-lean','lit','no-lit'].includes(cell.kind)) {
+    const records=registeredLinks(cell.ids).map(id=>globalThis.atlasCatalog.results[id].evidence);
+    if(records.length && records.every(key=>key===records[0])) return records[0];
+  }
+  switch (cell.kind) {
+    case 'lean': case 'no-lean':
+      return cell.research || cell.ids?.some(id=>id.startsWith('new-') || auditContributions.has(id)) ? 'atlas' : 'literature';
+    case 'lit': case 'no-lit': return 'awaiting';
+    case 'chain': case 'no-chain': return 'derived';
+    default: return cell.kind;
+  }
+}
+function claimEvidence(id) {
+  const claim = evidence.claims[id];
+  return cellEvidence({kind:claim.lean==='Unformalized'?'lit':'lean', ids:[id]});
+}
+function premiseText(condition) {
+  return condition ? 'Conditional on ' + condition.replace(/^if\s+/i,'') : '';
+}
+function evidenceText(key,condition) {
+  return [evidenceLabels[key],premiseText(condition)].filter(Boolean).join(' · ');
+}
+function boundsEvidence(result) {
+  if(result.claimId) return cellEvidence({kind:'lit',ids:[result.claimId]});
+  if (result.tag.includes('derived')) return 'derived';
+  if (result.tag.startsWith('Lean')) return result.tag.includes('new') ? 'atlas' : 'literature';
+  if (result.tag.startsWith('Lit')) return 'awaiting';
+  if (result.tag==='Searched') return 'searched';
+  if (result.tag==='Gap') return 'unknown';
+  return null;
+}
+function boundLabel(result) {
+  const key=boundsEvidence(result);
+  const premise = key==='derived' && result.tag.startsWith('Lean') ? ' · Lean-checked premise' : '';
+  return (evidenceLabels[key] || result.tag) + premise + (result.kind==='depends' && !result.condition ? ' · Conditional' : '');
+}
+const gapEvidence = {
+  'g-ssm-products':'searched','g-vector':'unknown','g-mask':'awaiting','g-monoid':'open'
+};
+function registeredLinks(ids) {
+  const records=globalThis.atlasCatalog?.byLegacy || {};
+  return [...new Set((ids || []).flatMap(id=>records[id] || []))];
+}
 
 // Formal-language decisions, next-token generation and whole-class inclusions
 // have different output contracts, even when the bracket alphabet is shared.
@@ -487,3 +546,15 @@ Object.assign(predicates,{
 maps.logicBounds[3]+=' floatZeros normalBits';
 languageRow('logicBounds','ms-uniform-zero','Rounded normalized weights · O(1) float bits','ms-classifier','Round each exact 1/n separately to the nearest float.',{floatZeros:yes('ms-uniform-zero')});
 languageRow('logicBounds','haf-bits','Full leftmost-hard · equivalent normal form','t-gu','The logarithmic encoding is a property of the simulated representation.',{normalBits:yes('haf-normal-bits')},'unique');
+
+function conditionalPage(map,row,column,output) {
+  return 'result-cell-'+[map,row,column,output].filter(Boolean).join('-')+'.html';
+}
+
+function paperEvidence(item) {
+  const status=item.verdict || item.status;
+  if (['pending','literature'].includes(status)) return 'awaiting';
+  if (['partial','obstruction'].includes(status)) return null;
+  if (item.origin==='atlas' || status==='counterexample' || !item.source) return 'atlas';
+  return 'literature';
+}

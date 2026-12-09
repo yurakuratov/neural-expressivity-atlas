@@ -6,7 +6,7 @@ const link=(href,label,cls='')=>'<a href="'+h(href)+'" class="'+h(cls)+'">'+h(la
 const gridLink=(panel,item,map='circuits')=>'index.html#'+new URLSearchParams({map,panel,item});
 const variantLink=id=>link(gridLink('variant',id),specName(specVariant(id)));
 const relationTypes={strict:'Proved separation',conditional:'Conditional separation',equal:'Equal decision languages',simulation:'One-way simulation',bound:'Shared upper bound'};
-const statusLabel={unknown:'Uninvestigated',open:'Explicitly open',searched:'Searched',na:'Inapplicable'};
+const statusLabel={unknown:evidenceLabels.unknown,open:evidenceLabels.open,searched:evidenceLabels.searched,na:evidenceLabels.na};
 const siteName=(g,key)=>{const [r,c]=key.split('/');return [g.rows.find(x=>x[0]===r)[1],g.columns.find(x=>x[0]===c)[1]].join(' · ');};
 function reading(s) {
   if(!s) return 'Outside this map';
@@ -154,7 +154,7 @@ function lineText(x,y,text,cls,limit=24){
   return lines.map((s,i)=>svgText(x,y+(i-(lines.length-1)/2)*16,s,cls,'middle')).join('');
 }
 function configMap(g){
-  const cw=g.columns.length>3?150:224, left=175,top=93,rh=112;
+  const cw=250, left=175,top=93,rh=112;
   const width=left+cw*g.columns.length+18,height=top+rh*g.rows.length+13;
   const loc=key=>{
     const [r,c]=key.split('/');
@@ -165,10 +165,10 @@ function configMap(g){
     const id=coordinate(r,c),s=g.sites[id],[x,y]=loc(id),selected=state.site===id || state.compare===id;
     if(!s){cells.push(svgText(x,y,'Outside this slice','outside-text','middle'));continue;}
     const color=tone(s),label=reading(s);
-    const detail=s.cell.condition || (s.cell.kind==='searched' && s.incomplete?'Search recorded':statusInfo[s.cell.kind][1]) || '';
+    const detail=evidenceText(cellEvidence(s.cell),s.cell.condition) || '';
     cells.push(svgLink(at(id),siteName(g,id)+' · '+label+' '+detail,
       '<rect x="'+(x-cw/2+3)+'" y="'+(y-38)+'" width="'+(cw-6)+'" height="76" rx="6" class="region '+color+(selected?' chosen':'')+(state.axes==='tracking' && state.task===c?' active-task':'')+'"/>'+
-      lineText(x,y-(detail?5:0),label,'region-title',cw/7.8)+(detail?svgText(x,y+23,detail,'region-meta','middle'):''),selected?'chosen':''));
+      lineText(x,y-(detail?5:0),label,'region-title',cw/7.8)+(detail?lineText(x,y+20,detail,'region-meta',cw/6):''),selected?'chosen':''));
   }
   const edges=g.relations.map(id=>{
     const r=archRelations[id],a=loc(r.from),b=loc(r.to);
@@ -188,7 +188,7 @@ function configMap(g){
     g.rows.map(([r,label],i)=>lineText(left/2,top+rh*(i+.5),label,'axis-value',21)).join('')+cells.join('')+edges+'</svg>';
 }
 function configText(g){
-  return '<ul class="site-list">'+Object.entries(g.sites).map(([key,s])=>'<li>'+link(at(key),siteName(g,key))+' <span>'+h(reading(s))+' '+h(s.cell.condition || statusInfo[s.cell.kind][1])+'</span></li>').join('')+'</ul>';
+  return '<ul class="site-list">'+Object.entries(g.sites).map(([key,s])=>'<li>'+link(at(key),siteName(g,key))+' <span>'+h(reading(s))+' '+h(evidenceText(cellEvidence(s.cell),s.cell.condition))+'</span></li>').join('')+'</ul>';
 }
 function relationLinks(g){
   if(!g.relations.length)return '';
@@ -239,7 +239,7 @@ function sitePanel(g,key){
   const task=state.axes==='tracking'?key.split('/')[1]:'';
   const relevant=g.relations.filter(id=>[archRelations[id].from,archRelations[id].to].includes(key));
   return '<section id="selection" class="inspector"><div class="crumb">'+h(chartHints[state.axes])+' / '+h(statusInfo[c.kind][1] || 'Research setting')+'</div><h2>'+h(siteName(g,key))+'</h2>'+
-    '<p class="answer">'+h(reading(s))+(c.condition?' · '+h(c.condition):'')+'</p><div class="ref-links">'+variantLink(s.variant)+
+    '<p class="answer">'+h(reading(s))+' · '+h(evidenceText(cellEvidence(c),c.condition))+'</p><div class="ref-links">'+variantLink(s.variant)+
     (task?link('index.html#'+new URLSearchParams({map:'tracking',output:state.output,row:'track-'+key.split('/')[0],column:task,panel:'cell'}),'Open corresponding task cell'):'')+'</div>'+
     (c.note?'<p>'+rich(c.note)+'</p>':'')+(c.steps?'<h3>Derivation</h3><ol>'+c.steps.map(v=>'<li>'+rich(v)+'</li>').join('')+'</ol>':'')+
     (c.gap?'<h3>'+h(statusLabel[c.kind])+'</h3>'+evidence.gaps[c.gap].map(s=>'<p>'+rich(s)+'</p>').join('')+link(gridLink('gap',c.gap),'Research record'):'')+

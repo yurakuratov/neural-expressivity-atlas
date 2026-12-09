@@ -1,5 +1,5 @@
-(()=>{
-const root=document.getElementById('tf-lean-bounds'),detail=root.querySelector('.detail');
+function architectureBounds(root) {
+const detail=root?.querySelector('.detail');
 const rows=['AC⁰','TC⁰','NC¹','AC¹','TC¹','NC²','AC²','TC²'];
 const groups=['One pass','One pass','Discrete-token CoT','Latent CoT','Looped block'];
 const budgets=['O(1)','O(log n)'];
@@ -392,7 +392,7 @@ function taskAnswer(id, j) {
         ' The theorem covers n ≥ 1. At n = 0 the atlas uses the empty-product convention.'};
   }
   if(j===softmaxParity){
-    if(id==='xor' && output==='final') return {kind:'covers',tag:'Lit',refs:softmaxRefs,
+    if(id==='xor' && output==='final') return {kind:'covers',tag:'Lit',claimId:'cc-parity',refs:softmaxRefs,
       why:evidence.claims['cc-parity'].statement+' The CLS sigmoid exceeds ½ exactly when the number of ones is odd, giving the final XOR bit. The proof uses exact real arithmetic.'};
     return {kind:'missing',tag:'Gap',refs:softmaxRefs,why:id==='xor'
       ? 'The theorem gives one CLS decision for the whole word. The prefix question requires a parity bit at every data position in one run.'
@@ -590,14 +590,22 @@ function showDetail() {
   const title = (task ? taskName(task) : rows[row]) + ' × ' + modelName(model);
   detail.querySelector('h2').textContent = title;
   detail.querySelector('.status').textContent =
-    (task ? taskContract(task) : direction === 'lower' ? 'Lower bound' : 'Upper bound') + ' · ' + (result.condition ? '✕ ' + result.condition : labels[result.kind]) + ' ' + result.tag;
+    (task ? taskContract(task) : direction === 'lower' ? 'Lower bound' : 'Upper bound') + ' · ' + (result.condition ? '✕' : labels[result.kind]) + ' ' + boundLabel(result) + (result.condition ? ' · '+premiseText(result.condition) : '');
   detail.querySelector('.both').replaceChildren(...(task ? [] : ['lower', 'upper']).map(mode => {
     const other = answer(row, model, mode);
     const inclusion = mode === 'lower' ? rows[row] + ' ⊆ model' : 'model ⊆ ' + rows[row];
     const params = selectionParams(mode, classIds[row], modelIds[model], output, level, budget);
-    return link(inclusion + '  ' + labels[other.kind] + ' ' + other.tag, '#' + params);
+    return link(inclusion + '  ' + labels[other.kind] + ' ' + boundLabel(other), '#' + params);
   }));
   detail.querySelector('.argument').textContent = result.why;
+  const match=Object.entries(globalThis.atlasCatalog?.results || {}).find(([,r])=>
+    result.proof && r.declaration?.split('.').pop()===result.proof.name && !result.tag.includes('derived'));
+  const associated=match || (result.claimId && registeredLinks([result.claimId]).map(id=>[id,globalThis.atlasCatalog.results[id]])[0]);
+  if(associated){
+    detail.querySelector('.argument').append(' ',link(associated[1].title+' · '+associated[1].verification,'../../result-'+associated[0]+'.html'));
+  }else if(['atlas','literature'].includes(boundsEvidence(result))){
+    detail.querySelector('.argument').append(' · Lean declaration checked · Setup check pending');
+  }
   detail.querySelector('#guhat-encoding').hidden = model !== guhat;
   const scope = uniformity(modelIds[model], Boolean(task), result);
   if (!task) {
@@ -641,6 +649,28 @@ function showDetail() {
   }
 }
 
+// The site builder indexes precisely the answers and bookmarks produced here.
+if (!root) {
+  const entries=[];
+  function add(result,j,target,title) {
+    entries.push({title:title+' · '+modelName(j),kind:'Architecture bound',
+      evidence:boundsEvidence(result), condition:result.condition,
+      conditional:result.kind==='depends', keywords:[target,modelIds[j],result.why,
+        result.proof?.name,...result.refs.map(([name])=>name)].filter(Boolean).join(' '),
+      url:'docs/expressivity/architectures.html#'+selectionParams(direction,target,modelIds[j],output,2,budget)});
+  }
+  for (const j of configs) {
+    for (budget of iterative(j)?[1,2]:[1]) {
+      output='final';
+      for (direction of ['lower','upper'])
+        classIds.forEach((key,i)=>add(answer(i,j),j,key,rows[i]+' · '+direction+' bound'));
+      direction='lower';
+      for (output of ['final','prefix'])
+        for (const key of sequenceTaskIds) add(taskAnswer(key,j),j,key,taskName(key)+' · '+output);
+    }
+  }
+  return entries;
+}
 const choices = root.querySelector('#proof-choices');
 // Keep focused cells clear of the pinned labels when the heading text wraps.
 const scrollRegion = root.querySelector('.scroll');
@@ -731,14 +761,14 @@ function restore() {
     const id = button.dataset.target;
     const result = i < 0 ? taskAnswer(id, j) : answer(i, j);
     button.className = result.kind + (result.proof ? ' local-tag' : '');
-    button.replaceChildren(result.condition ? '✕' : labels[result.kind], element('small', result.tag));
-    if (result.condition) button.append(element('small', result.condition));
+    button.replaceChildren(result.condition ? '✕' : labels[result.kind], element('small', boundLabel(result)));
+    if (result.condition) button.append(element('small', premiseText(result.condition)));
     const scope = uniformity(modelIds[j], i < 0, result);
     const badge = element('span', scope.label, 'uniformity');
     badge.title = Object.values(scope.fields).join(' ');
     button.append(badge);
     button.setAttribute('aria-pressed', String(id === (task || classIds[row]) && j === model));
-    button.setAttribute('aria-label', [i < 0 ? taskContract(id) : direction + ' bound', i < 0 ? taskName(id) : rows[i], modelName(j), result.kind, result.tag, result.condition, scope.label].filter(Boolean).join(' · '));
+    button.setAttribute('aria-label', [i < 0 ? taskContract(id) : direction + ' bound', i < 0 ? taskName(id) : rows[i], modelName(j), result.kind, boundLabel(result), premiseText(result.condition), scope.label].filter(Boolean).join(' · '));
   }
   showDetail();
 }
@@ -781,4 +811,5 @@ root.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', restore);
 restore();
-})();
+}
+if(typeof document!=='undefined') architectureBounds(document.getElementById('tf-lean-bounds'));

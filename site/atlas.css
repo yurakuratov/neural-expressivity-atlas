@@ -185,7 +185,7 @@ p {
 }
 .label {
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 .contract {
   display: grid;
