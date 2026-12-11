@@ -1,0 +1,10 @@
+{
+  "id": "track-orderless",
+  "title": "Token-only full-attention tracker",
+  "family": "Transformer",
+  "variant": "track-orderless",
+  "tracking": {
+    "positions": "token",
+    "mask": "mask.full"
+  }
+}

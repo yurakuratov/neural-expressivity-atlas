@@ -48,6 +48,7 @@ Use the same spelling for the same mathematical value. Keep the measured object,
 
 | ID | Field | Unit or value format | Applies to |
 | --- | --- | --- | --- |
+| architecture | Architecture | whole-model encoder and decoder stack roles | transformer |
 | depth | Depth | layers or bound on layers | all |
 | width | Hidden width | coordinates or bound on coordinates | all |
 | heads | Head count | heads per layer | transformer recurrent |

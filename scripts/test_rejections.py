@@ -6,8 +6,8 @@ from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
-from registry import ROOT, location, expected_contract, checked_results, load
-from build_site import build
+from registry import ROOT, location, expected_contract, verification_receipt, load
+from build_site import build, lean_code_lines
 
 sys.path.insert(0, str(ROOT / 'docs/expressivity'))
 from build_papers import audit_record
@@ -15,6 +15,14 @@ from build_catalog import bundle
 
 
 class RejectionTests(unittest.TestCase):
+    def test_lean_source_line_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)/'Counter.lean'
+            source.write_text(
+                '/- outer comment\n/- nested -/\n-/ def msg := "-- /- text"\n'
+                '\n-- comment only\nexample : True := by /- inline -/ trivial\n')
+            self.assertEqual(lean_code_lines(source), 2)
+
     def test_missing_lean_declaration(self):
         record = json.loads((ROOT/'catalog/results/prefix-xor.json').read_text())
         record['declaration'] += '_missing'
@@ -35,7 +43,8 @@ class RejectionTests(unittest.TestCase):
                                                         target=endpoints['source'])),contracts)
 
     def test_published_claim_keeps_url_and_credit_when_formalized(self):
-        receipt=checked_results('',required=True)
+        receipt=verification_receipt('',required=True)
+        checked=receipt['results'].copy()
         key='fixture-parity'
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)
@@ -51,7 +60,7 @@ class RejectionTests(unittest.TestCase):
             full.update(id=key,origin='literature',paper=paper,locator='Theorem 1',
                         authors=['Fixture paper authors'])
             # This fixture attaches exactly the proposition/declaration already checked by Lean.
-            receipt[key]=receipt['finite-word-parity']
+            checked[key]=checked['finite-word-parity']
             draft=dict(full)
             for field in ('module','declaration','contract','formalizers'):
                 del draft[field]
@@ -60,12 +69,15 @@ class RejectionTests(unittest.TestCase):
                 record.write_text(json.dumps(row))
                 output=path/stage
                 output.mkdir()
-                verified=receipt.copy()
+                verified=checked.copy()
                 if stage=='before': del verified[key]
-                with patch('build_site.load',return_value=load(catalog)), patch('build_site.checked_results',return_value=verified):
+                with patch('build_site.load',return_value=load(catalog)), patch('build_site.verification_receipt',return_value=dict(receipt,results=verified)):
                     build(output,'')
                 url=f'result-{key}.html'
                 page=(output/url).read_text()
+                homepage=(output/'index.html').read_text()
+                self.assertIn(f'<strong>{len(verified):,}</strong><span>Lean-checked catalog results',homepage)
+                self.assertIn(f"<strong>{receipt['theoremCount']:,}</strong><span>Lean theorem declarations",homepage)
                 self.assertIn(status,page)
                 self.assertIn('Fixture paper authors',page)
                 self.assertIn('No independent review recorded',page)
@@ -78,6 +90,30 @@ class RejectionTests(unittest.TestCase):
                 self.assertEqual(next(r['label'] for r in entries if r['url']==url),status)
 
                 self.assertEqual('Checked signature' in page,stage=='after')
+
+    def test_tracking_without_current_verification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            receipt = folder/'receipt.json'
+            with patch('registry.RECEIPT', receipt):
+                for state in ('missing', 'stale'):
+                    if state == 'stale':
+                        receipt.write_text(json.dumps({'digest':'old', 'results':{}}))
+                    output = folder/state
+                    output.mkdir()
+                    build(output,'')
+                    homepage = (output/'index.html').read_text()
+                    self.assertIn('<strong>Pending</strong><span>Lean theorem declarations',homepage)
+                    self.assertIn('<strong>Pending</strong><span>Lean-checked catalog results',homepage)
+                    config = (output/'configure.html').read_text()
+                    self.assertIn('Declaration verification pending',config)
+                    self.assertNotIn('Atlas result · Lean checked',config)
+                    for key in ('indexed-a4z5-prefix','positionless-a4z5-prefix'):
+                        claim = (output/f'result-{key}.html').read_text()
+                        self.assertIn('Declaration verification pending',claim)
+                        self.assertNotIn('Setup checked',claim)
+                    with self.assertRaisesRegex(ValueError,'Missing or stale'):
+                        verification_receipt('',required=True)
 
     def test_moved_published_statement(self):
         folder = next((ROOT/'lean/Papers').glob('01-*'))

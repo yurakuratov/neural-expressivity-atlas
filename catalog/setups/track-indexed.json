@@ -1,0 +1,10 @@
+{
+  "id": "track-indexed",
+  "title": "Indexed full-attention tracker",
+  "family": "Transformer",
+  "variant": "track-indexed",
+  "tracking": {
+    "positions": "indexed",
+    "mask": "mask.full"
+  }
+}

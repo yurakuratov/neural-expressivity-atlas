@@ -7,7 +7,13 @@ function frontierIndex() {
     const keywords = [row, predicate, setup, query.output, cell.theorem, cell.note,
       ...refs.flatMap(r => [r.label, r.lean, r.citation])].filter(Boolean).join(' ');
     const resultPage=cell.condition && !query.view ? conditionalPage(query.map,row,predicate,query.output) : null;
-    entries.push({title, resultPage, answer:cell.kind.startsWith('no-')?'Exclusion':'Affirmative', steps:cell.steps, premises:cell.ids, kind:'Grid answer', evidence:cellEvidence(cell), condition:cell.condition,
+    const slice=query.view && Object.values(slices).find(s=>s.map===query.map && s.predicate===predicate);
+    const variant=slice ? forSlice(slice,row,query.column) : cell.theorem ? specVariant(claimVariants[cell.ids[0]][0]) : specVariant(row);
+    const recordKey=gridResultId(query.map,row,query.column,query.output,query.view && predicate);
+    const mapped=variant && ['atlas','literature','derived','awaiting','pending'].includes(cellEvidence(cell));
+    const explorer=mapped && {id:recordKey, setup:variant.id, predicate, output:query.output, record:cell.record,
+      description:[cell.note,...(cell.steps?.length ? cell.steps : refs.map(c=>c.statement))].filter(Boolean).join(' ')};
+    entries.push({title, resultPage, explorer, answer:cell.kind.startsWith('no-')?'Exclusion':'Affirmative', steps:cell.steps, premises:cell.ids, kind:'Grid answer', evidence:cellEvidence(cell), condition:cell.condition,
       keywords, url:'docs/expressivity/index.html#'+new URLSearchParams({...query,panel:'cell'})});
   }
   for (const row of Object.values(modelRows)) {

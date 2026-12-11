@@ -1,6 +1,7 @@
 import Research.ParityDecision
+import Research.PrefixProductSetup
 
-/-! Public entry points for the PARITY walkthrough. -/
+/-! Public entry points for the PARITY walkthrough and tracking-transformer setups. -/
 namespace NNExpressivity
 
 def finalParity (input : List Bool) : Bool := input.foldr Bool.xor false

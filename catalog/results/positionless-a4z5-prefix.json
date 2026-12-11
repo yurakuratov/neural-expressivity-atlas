@@ -1,0 +1,28 @@
+{
+  "id": "positionless-a4z5-prefix",
+  "title": "Token-only full attention cannot compute all A₄ × ℤ₅ prefix products",
+  "kind": "Exclusion",
+  "origin": "atlas",
+  "claim": "No length-indexed family of token-only full-attention networks with shared pointwise readout computes every ordered prefix product on all words.",
+  "correspondence": "Swap two noncommuting symbols before the same final identity token. The last state has the same observation for both length-three words, although their last prefix products differ.",
+  "setups": [
+    "track-orderless"
+  ],
+  "tasks": [
+    "prefix-product-a4z5"
+  ],
+  "uses": [],
+  "module": "Research.PrefixProductSetup",
+  "declaration": "NNExpressivity.Tracking.token_prefix_exclusion",
+  "contract": "trackingExclusion",
+  "authors": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "mismatch": {
+    "positions": "The swap argument assumes token-only embedding. Attaching indices distinguishes the two orders.",
+    "mask": "The swap argument uses full visibility. Under causal masking the first and second queries see different histories, so that argument no longer establishes the exclusion."
+  }
+}

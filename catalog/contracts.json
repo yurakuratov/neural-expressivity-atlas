@@ -58,5 +58,27 @@
       "dyadic-clock"
     ],
     "tasks": []
+  },
+  "trackingConstruction": {
+    "proposition": "NNExpressivity.Tracking.TwoLayerConstruction",
+    "kind": "Construction",
+    "setups": [
+      "track-indexed"
+    ],
+    "tasks": [
+      "prefix-product-a4z5"
+    ],
+    "parameters": "tracking"
+  },
+  "trackingExclusion": {
+    "proposition": "NNExpressivity.Tracking.Exclusion",
+    "kind": "Exclusion",
+    "setups": [
+      "track-orderless"
+    ],
+    "tasks": [
+      "prefix-product-a4z5"
+    ],
+    "parameters": "tracking"
   }
 }

@@ -1,0 +1,46 @@
+{
+  "options": {
+    "transformer.encoder-only": {"label": "Encoder-only", "definition": "One encoder stack computes representations of the supplied sequence."},
+    "transformer.decoder-only": {"label": "Decoder-only", "definition": "One decoder stack processes the supplied context and any continuation without a separate encoder memory."},
+    "transformer.encoder-decoder": {"label": "Encoder–decoder", "definition": "An encoder computes source representations and a separate decoder conditions on them."}
+  },
+  "reviews": [
+    {
+      "families": ["cc-parity-model"],
+      "value": "transformer.encoder-only", "paper": "47",
+      "wording": "we consider transformer encoders with a sigmoid output layer on a single position",
+      "file": "parity.tex", "line": 104
+    },
+    {
+      "families": ["t03", "t03-tm"],
+      "value": "transformer.decoder-only", "paper": "03",
+      "wording": "decoder-only transformers that can generate intermediate tokens",
+      "file": "CoT-Decoders.tex", "line": 212
+    },
+    {
+      "variants": ["bpg-position"],
+      "value": "transformer.encoder-decoder", "paper": "56",
+      "wording": "one head, one encoder layer and one decoder layer",
+      "file": "sections/transformers.tex", "line": 27
+    },
+    {
+      "variants": ["bpg-direction"],
+      "value": "transformer.encoder-decoder", "paper": "56",
+      "wording": "one layer encoder and two layer decoder",
+      "file": "sections/transformers.tex", "line": 71
+    },
+    {
+      "families": ["t01", "t01-general", "t01-eval"],
+      "value": "transformer.encoder-only", "paper": "01",
+      "wording": "Transformer Encoder",
+      "file": "LogPrecUnifTC0.tex", "line": 548
+    },
+    {
+      "families": ["t13", "t13-f", "t13-q"],
+      "value": "unspecified by source", "paper": "13",
+      "wording": "layers of output sequences",
+      "file": "SatAttnTC0-v2.tex", "line": 236,
+      "note": "The definition specifies layers over an input sequence but assigns no encoder or decoder role."
+    }
+  ]
+}

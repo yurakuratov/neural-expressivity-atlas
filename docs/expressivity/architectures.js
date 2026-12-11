@@ -199,13 +199,13 @@ function relationLinks(g){
 const resolved=s=>{const v=specVariant(s.variant);return specification(v.base,v);};
 function sharedFields(g){
   const all=Object.values(g.sites).map(resolved);
-  const fields=Object.entries(all[0].values).filter(([key,val])=>val!==unindexed && val!==inapplicable && all.every(s=>s.values[key]===val));
-  return '<details class="fixed-details"><summary>Shared specification fields ('+fields.length+')</summary><dl class="fields">'+fields.map(([k,v])=>'<div><dt>'+h(evidence.fieldDictionary[k].label)+'</dt><dd>'+h(v)+'</dd></div>').join('')+'</dl></details>';
+  const fields=Object.entries(all[0].values).filter(([key,val])=>val!==unindexed && val!==inapplicable && all.every(s=>key==="mask"?AtlasMasks.idFor(s.values[key])===AtlasMasks.idFor(val):s.values[key]===val));
+  return '<details class="fixed-details"><summary>Shared specification fields ('+fields.length+')</summary><dl class="fields">'+fields.map(([k,v])=>'<div><dt>'+h(evidence.fieldDictionary[k].label)+'</dt><dd>'+h(k==='architecture'?evidence.transformerArchitectures.options[v]?.label ?? 'Unspecified by source':k==='mask'?AtlasMasks.indexed(v):v)+'</dd></div>').join('')+'</dl></details>';
 }
 function fieldTable(s){
   const spec=resolved(s);
-  return '<details><summary>Configuration fields and notation</summary><dl class="fields">'+Object.entries(spec.values).filter(([,v])=>v!==unindexed).map(([k,v])=>
-    '<div><dt>'+h(evidence.fieldDictionary[k].label)+'</dt><dd>'+h(v)+'</dd></div>').join('')+
+  return '<details><summary>Configuration fields and notation</summary><dl class="fields">'+Object.entries(spec.values).filter(([k,v])=>k==='architecture' || v!==unindexed).map(([k,v])=>
+    '<div><dt>'+h(evidence.fieldDictionary[k].label)+'</dt><dd>'+h(k==='architecture'?spec.architecture.text:k==='mask'?AtlasMasks.indexed(v):v)+'</dd></div>').join('')+
     Object.entries(spec.vars).map(([k,v])=>'<div><dt>'+h(k)+'</dt><dd>'+h(v)+'</dd></div>').join('')+'</dl></details>';
 }
 function differences(g,left,right){
@@ -213,7 +213,8 @@ function differences(g,left,right){
   const rows=[];
   for(const [group,label] of [['values',''],['vars','Variable ']])for(const k of new Set([...Object.keys(a[group]),...Object.keys(b[group])])){
     const av=a[group][k] ?? inapplicable,bv=b[group][k] ?? inapplicable;
-    if(av!==bv) rows.push([label+(group==='values'?evidence.fieldDictionary[k].label:k),av,bv]);
+    if(k==='mask' && AtlasMasks.idFor(av)===AtlasMasks.idFor(bv))continue;
+    if(av!==bv) rows.push([label+(group==='values'?evidence.fieldDictionary[k].label:k),k==="architecture"?a.architecture?.text ?? av:k==="mask"?AtlasMasks.indexed(av):av,k==="architecture"?b.architecture?.text ?? bv:k==="mask"?AtlasMasks.indexed(bv):bv]);
   }
   const sameTask=state.axes==='tracking' && left.split('/')[1]===right.split('/')[1] &&
     !statusLabel[g.sites[left].cell.kind] && g.sites[left].cell.kind===g.sites[right].cell.kind && g.sites[left].cell.condition===g.sites[right].cell.condition;

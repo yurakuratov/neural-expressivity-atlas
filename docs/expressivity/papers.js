@@ -83,7 +83,11 @@ function claimLink(id){
   return atlasLink('claim',id,claim.label,row.map);
 }
 function claimList(ids){
-  return '<ul class="claim-list">'+ids.map(id=>'<li>'+claimLink(id)+' <span>'+esc(evidence.claims[id].statement.replace(/\*\*/g,''))+'</span></li>').join('')+'</ul>';
+  return '<ul class="claim-list">'+ids.map(id=>{
+    const config=globalThis.atlasCatalog?.legacyConfigurations?.[id];
+    return '<li>'+claimLink(id)+' <span>'+esc(evidence.claims[id].statement.replace(/\*\*/g,''))+'</span>'+
+      (config?' · '+anchor('../../'+config,'Explore setup'):'')+'</li>';
+  }).join('')+'</ul>';
 }
 function surveyTable() {
   return Object.entries(stroblTableOne).map(([group, rows])=>{
@@ -213,7 +217,9 @@ function renderPapers(){
     const registered=Object.entries(globalThis.atlasCatalog?.results || {}).filter(([,r])=>
       r.paper===p.number && (!item || r.item===item.id));
     if(registered.length)body+='<h2>Registered claims</h2><ul>'+registered.map(([id,r])=>
-      '<li>'+anchor('../../result-'+id+'.html',r.title)+' · '+esc(r.label)+' · '+esc(r.verification)+'</li>').join('')+'</ul>';
+      '<li>'+anchor('../../result-'+id+'.html',r.title)+' · '+esc(r.label)+' · '+esc(r.verification)+(r.configure?' · '+anchor('../../'+r.configure,'Explore setup'):'')+'</li>').join('')+'</ul>';
+    const auditConfig=item && globalThis.atlasCatalog?.auditConfigurations?.[p.number]?.[item.id];
+    if(auditConfig) body+='<p>'+anchor('../../'+auditConfig,'Explore this result’s setup')+'</p>';
     main.innerHTML=header(p,section,item)+'<div class="paper-body">'+body+'</div>';
     if(item && q.get('direction')==='reverse') document.getElementById('direction-reverse')?.scrollIntoView();
     document.title=(item?item.name+' · ':'')+p.title+' · Neural Expressivity Atlas';

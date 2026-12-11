@@ -1,0 +1,28 @@
+{
+  "id": "indexed-a4z5-prefix",
+  "title": "Two indexed layers compute all A₄ × ℤ₅ prefix products",
+  "kind": "Construction",
+  "origin": "atlas",
+  "claim": "For every finite word, a family of two-layer indexed networks produces every ordered prefix product in one evaluation.",
+  "correspondence": "The first layer uses the zero-based index to count selected symbols in earlier positions. The second uses those summaries to recover the ordered group product at every position.",
+  "setups": [
+    "track-indexed"
+  ],
+  "tasks": [
+    "prefix-product-a4z5"
+  ],
+  "uses": [],
+  "module": "Research.PrefixProductSetup",
+  "declaration": "NNExpressivity.Tracking.indexed_prefix_products",
+  "contract": "trackingConstruction",
+  "authors": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "formalizers": [
+    "Neural Expressivity Atlas contributors"
+  ],
+  "mismatch": {
+    "positions": "The constructed heads need explicit position tags to select earlier symbols. Token-only inputs omit those tags.",
+    "mask": "The proof evaluates both head reductions over the full sequence. Selecting contributions by score does not establish correctness when future keys are removed before aggregation."
+  }
+}

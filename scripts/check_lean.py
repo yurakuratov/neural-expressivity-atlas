@@ -30,14 +30,18 @@ def main():
         for r in results:
             name = r['declaration']
             if r.get('contract'):
-                prop = expected_contract(r, contracts)
+                prop = expected_contract(r, contracts, registry)
                 probes.append(f"example : {prop} := @{name}")
             probes += [f'#eval IO.println "BEGIN {name}"', f'#check @{name}',
                        f'#eval IO.println "END {name}"']
         file.write_text('\n'.join(['import '+m for m in modules] + [checks] + probes +
                                   ['#print axioms '+n for n in names])+'\n')
         out = subprocess.check_output(['lake','env','lean',str(file)],cwd=ROOT,text=True)
-        print(next(line for line in out.splitlines() if line.startswith('Audited ')))
+        summary = re.search(r'^Audited (\d+) project theorems\.$', out, re.M)
+        if not summary:
+            raise ValueError('Missing Lean theorem audit total')
+        theorem_count = int(summary[1])
+        print(summary[0])
         for name in names:
             report = re.search(r"'"+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",out)
             if not report:
@@ -58,7 +62,7 @@ def main():
         ['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     RECEIPT.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(mode='w',dir=RECEIPT.parent,delete=False) as tmp:
-        json.dump(dict(digest=digest, revision=revision, results=evidence), tmp)
+        json.dump(dict(digest=digest, revision=revision, theoremCount=theorem_count, results=evidence), tmp)
     Path(tmp.name).replace(RECEIPT)
     print(f'Checked {len(names)} registered declarations and the downstream client.')
 

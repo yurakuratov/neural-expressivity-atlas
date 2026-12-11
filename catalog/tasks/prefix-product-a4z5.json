@@ -1,0 +1,12 @@
+{
+  "id": "prefix-product-a4z5",
+  "title": "A₄ × ℤ₅ prefix product",
+  "input": "One group element per token, in word order.",
+  "domain": "All finite words over A₄ × ℤ₅, including the empty word.",
+  "output": "One group element at every input position. The empty word yields an empty list.",
+  "timing": "All labels in a single forward pass.",
+  "success": "At each index i, return the left-to-right product of the first i + 1 symbols, starting at the identity.",
+  "lean": "NNExpressivity.Tracking.a4z5Prefixes",
+  "comparisonLabel": "Configure transformer",
+  "comparison": "configure.html"
+}

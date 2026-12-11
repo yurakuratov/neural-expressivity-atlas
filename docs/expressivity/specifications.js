@@ -607,9 +607,16 @@ function specification(base, v) {
     metadata[field]={role:changed?(v.kind || 'Variant'):derived?'Derived':'Family',
       source:changed?v.source:derived?.source || f.source};
   }
+  let architecture;
+  if (f.type==='transformer') {
+    const registry=evidence.transformerArchitectures;
+    architecture=registry.variants[v?.id] || registry.families[base] || registry.pending;
+    values.architecture=architecture.value;
+    if(architecture.citation) metadata.architecture={role:'Source',source:architecture.citation};
+  }
   const localSymbols={...f.symbols,...v?.symbols};
   if(values.padding==='O(nᵏ)')localSymbols.k='padding exponent, fixed per family member';
   if(values.internal==='cᵢ') localSymbols.c='internal cell state';
   const vars=symbolsFor(values,localSymbols);
-  return {values,metadata,vars};
+  return {values,metadata,vars,architecture};
 }

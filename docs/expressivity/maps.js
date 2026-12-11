@@ -261,6 +261,7 @@ const evidenceLabels = {
 };
 const auditContributions = new Set(['r01-emb','r01-route','r13-quadratic','r13-f-quadratic','r13-cubic','r13-f-cubic']);
 function cellEvidence(cell) {
+  if (cell.record) return globalThis.atlasCatalog.results[cell.record].evidence;
   if (['lean','no-lean','lit','no-lit'].includes(cell.kind)) {
     const records=registeredLinks(cell.ids).map(id=>globalThis.atlasCatalog.results[id].evidence);
     if(records.length && records.every(key=>key===records[0])) return records[0];
@@ -284,6 +285,7 @@ function evidenceText(key,condition) {
   return [evidenceLabels[key],premiseText(condition)].filter(Boolean).join(' · ');
 }
 function boundsEvidence(result) {
+  if (result.record) return globalThis.atlasCatalog.results[result.record].evidence;
   if(result.claimId) return cellEvidence({kind:'lit',ids:[result.claimId]});
   if (result.tag.includes('derived')) return 'derived';
   if (result.tag.startsWith('Lean')) return result.tag.includes('new') ? 'atlas' : 'literature';
@@ -546,6 +548,13 @@ Object.assign(predicates,{
 maps.logicBounds[3]+=' floatZeros normalBits';
 languageRow('logicBounds','ms-uniform-zero','Rounded normalized weights · O(1) float bits','ms-classifier','Round each exact 1/n separately to the nearest float.',{floatZeros:yes('ms-uniform-zero')});
 languageRow('logicBounds','haf-bits','Full leftmost-hard · equivalent normal form','t-gu','The logarithmic encoding is a property of the simulated representation.',{normalBits:yes('haf-normal-bits')},'unique');
+
+function gridResultId(map,row,column,output,predicate) {
+  return ['grid',map,predicate,row,column,output].filter(Boolean).join('-');
+}
+function boundResultId(model,direction,target,output,budget) {
+  return ['bound',model,budget===2?'log2':'',direction,target,output].filter(Boolean).join('-');
+}
 
 function conditionalPage(map,row,column,output) {
   return 'result-cell-'+[map,row,column,output].filter(Boolean).join('-')+'.html';

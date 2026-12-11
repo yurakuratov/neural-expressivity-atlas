@@ -320,6 +320,9 @@ function sources(j, result) {
     const ownProof = task && modelRows[id].cells[task]?.research;
     const variant = ownProof ? claimVariants[claim][0] : id;
     links.push(link('Exact model card','index.html#map=tracking&panel=variant&item='+variant));
+    if (output === 'prefix' && modelRows[id].prefixCells[task]?.record) {
+      links.push(link('Configure transformer', '../../'+globalThis.atlasCatalog.results[modelRows[id].prefixCells[task].record].configure));
+    }
     if (ownProof) {
       links.push(link('Research record and supporting Lean declarations','index.html#map=tracking&panel=claim&item='+claim));
       if (task === 'a5' || task === 's5') links.push(link('Compare the fixed-depth circuit bound',
@@ -444,7 +447,7 @@ function taskAnswer(id, j) {
       xor:['network_final_parity','network_parity'],z60:['network_final_z60','network_z60'],a4z5:['network_final_A4Z5','network_A4Z5']
     }[id];
     const claim = evidence.claims[cell.ids[0]];
-    return {kind:negative?'fails':'covers',tag:'Lean · new',proof:evidence.researchProofs[names[Number(prefix)]],
+    return {kind:negative?'fails':'covers',tag:'Lean · new',record:cell.record,proof:evidence.researchProofs[names[Number(prefix)]],
       why:claim.statement+' '+claim.audit,refs:researchRefs};
   }
   if (column(j)) return recurrentTracking(modelIds[j], id, output);
@@ -600,12 +603,19 @@ function showDetail() {
   detail.querySelector('.argument').textContent = result.why;
   const match=Object.entries(globalThis.atlasCatalog?.results || {}).find(([,r])=>
     result.proof && r.declaration?.split('.').pop()===result.proof.name && !result.tag.includes('derived'));
-  const associated=match || (result.claimId && registeredLinks([result.claimId]).map(id=>[id,globalThis.atlasCatalog.results[id]])[0]);
+  const associated=(result.record && [result.record, globalThis.atlasCatalog.results[result.record]]) || match || (result.claimId && registeredLinks([result.claimId]).map(id=>[id,globalThis.atlasCatalog.results[id]])[0]);
   if(associated){
     detail.querySelector('.argument').append(' ',link(associated[1].title+' · '+associated[1].verification,'../../result-'+associated[0]+'.html'));
+    if(associated[1].configure) detail.querySelector('.argument').append(' ',link('Explore this result’s setup','../../'+associated[1].configure));
   }else if(['atlas','literature'].includes(boundsEvidence(result))){
     detail.querySelector('.argument').append(' · Lean declaration checked · Setup check pending');
   }
+  const legacyConfig=globalThis.atlasCatalog?.legacyConfigurations?.[result.claimId];
+  if (!associated && legacyConfig) detail.querySelector('.argument').append(' ',link('Explore this result’s setup','../../'+legacyConfig));
+  const mapKey=boundResultId(modelIds[model],task?'lower':direction,task || classIds[row],task && output,iterative(model)?budget:1);
+  const mapRecord=globalThis.atlasCatalog?.mapConfigurations?.[mapKey];
+  if(mapRecord && mapRecord!==associated?.[0])
+    detail.querySelector('.argument').append(' ',link('Explore this bound','../../configure.html?result='+encodeURIComponent(mapRecord)));
   detail.querySelector('#guhat-encoding').hidden = model !== guhat;
   const scope = uniformity(modelIds[model], Boolean(task), result);
   if (!task) {
@@ -614,6 +624,15 @@ function showDetail() {
     scope.fields['Target circuit depth and gates'] = depth + ' depth · ' + gate[id.slice(0,2)];
   }
   const assumptions = {...scope.fields, ...(task ? taskFields(model) : fields(model))};
+  const maskField=evidence.fieldDictionary.mask.label;
+  const selectedVariant=specVariant(modelIds[model]);
+  if(!column(model)) assumptions.Architecture=(selectedVariant && specification(selectedVariant.base,selectedVariant).architecture || evidence.transformerArchitectures.pending).text;
+  const rawMask=assumptions[maskField] || (selectedVariant && specification(selectedVariant.base,selectedVariant).values.mask);
+  if(rawMask && rawMask!==unindexed && rawMask!==inapplicable) assumptions[maskField]=AtlasMasks.indexed(rawMask);
+  else if(assumptions['Attention / mask']==='Softmax · causal or full visibility')
+    assumptions[maskField]=AtlasMasks.indexed('causal or full visibility');
+  else if(model===fixedSoftmax) assumptions[maskField]=AtlasMasks.describe(AtlasMasks.causal);
+  else if(modelIds[model]==='polynomial-advice') assumptions[maskField]=AtlasMasks.describe(AtlasMasks.full);
   const attrs = Object.entries(assumptions).map(([key, value]) => {
     const pair = element('div');
     pair.append(element('dt', key), element('dd', value));
@@ -653,7 +672,20 @@ function showDetail() {
 if (!root) {
   const entries=[];
   function add(result,j,target,title) {
-    entries.push({title:title+' · '+modelName(j),kind:'Architecture bound',
+    const isTask=sequenceTaskIds.includes(target);
+    const id=modelIds[j];
+    const gridCell=isTask && research(j) && modelRows[id].cells[target];
+    const setup=gridCell?.research ? claimVariants[gridCell.ids[0]][0] :
+      j===dyadic && target==='majority' && output==='final' ? 'fl-majority' : id+(iterative(j) && budget===2?'-log2':'');
+    const variant=specVariant(setup);
+    const evidence=boundsEvidence(result);
+    const explorer=['atlas','literature','derived','awaiting','pending'].includes(evidence) && {
+      id:boundResultId(id,direction,target,isTask && output,budget), setup:variant?.id || setup,
+      predicate:target, output:isTask && output, description:result.why, record:result.record,
+      answer:{covers:'Construction or inclusion',equal:'Equality',fails:'Exclusion',depends:'Conditional'}[result.kind],
+      template:variant?undefined:{title:modelName(j),values:fields(j)}
+    };
+    entries.push({explorer,title:title+' · '+modelName(j),kind:'Architecture bound',
       evidence:boundsEvidence(result), condition:result.condition,
       conditional:result.kind==='depends', keywords:[target,modelIds[j],result.why,
         result.proof?.name,...result.refs.map(([name])=>name)].filter(Boolean).join(' '),

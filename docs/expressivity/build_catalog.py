@@ -16,6 +16,42 @@ def table_rows(text):
             yield section, [col.strip() for col in line.strip('|').split('|')]
 
 
+def transformer_architectures():
+    catalog = ROOT.parents[1] / 'catalog'
+    records = json.loads((catalog / 'transformer-architectures.json').read_text())
+    options = records['options']
+    result = dict(options=options, families={}, variants={},
+                  pending=dict(value='not yet indexed', text='Not yet indexed'))
+    for review in records['reviews']:
+        paper = json.loads((catalog / 'papers' / (review['paper']+'.json')).read_text())
+        value = review['value']
+        label = 'Unspecified by source' if value == 'unspecified by source' else options[value]['label']
+        title = label if value == 'unspecified by source' else f'{label} ({value})'
+        locator = f"{review['file']}:{review['line']}"
+        source = f"{paper['version']} · {locator}"
+        snippet = review['wording']
+        if not snippet.strip() or review['line'] < 1:
+            raise ValueError(f'Missing Architecture source at {source}')
+        for folder in (ROOT.parents[1]/'.cache/sources', ROOT.parents[1]/'materials'):
+            path = folder / paper['archiveStem'] / review['file']
+            if path.exists():
+                lines = path.read_text().splitlines()
+                if snippet not in lines[review['line']-1]:
+                    raise ValueError(f'Architecture quotation differs from {source}')
+                break
+        record = dict(value=value, wording=snippet, source=source, url=paper['recordUrl'],
+                      citation=f"[Paper {paper['id']}](REFERENCES.md#p{paper['id']}) · {source}",
+                      text=f'{title} · “{snippet}” · {source}')
+        if review.get('note'):
+            record['text'] += ' · '+review['note']
+        for scope in ('families', 'variants'):
+            for key in review.get(scope, []):
+                if key in result[scope]:
+                    raise ValueError(f'Duplicate Architecture review for {key}')
+                result[scope][key] = record
+    return result
+
+
 def bundle():
     records = (ROOT / 'README.md').read_text()
     definitions = dict(re.findall(r'^\[([^\]]+)\]: (\S+)', records, re.M))
@@ -71,7 +107,7 @@ def bundle():
             passage, assessment, sources = cols
             survey_prose.setdefault(group, []).append(dict(
                 passage=LINK.findall(passage)[0], assessment=assessment, sources=LINK.findall(sources)))
-    return dict(surveyProse=survey_prose, fieldDictionary=field_dictionary, claims=claims, models=models, references=references, gaps=gaps,
+    return dict(transformerArchitectures=transformer_architectures(), surveyProse=survey_prose, fieldDictionary=field_dictionary, claims=claims, models=models, references=references, gaps=gaps,
                 searchScope=bibliography.split('## Search scope', 1)[1].strip())
 
 

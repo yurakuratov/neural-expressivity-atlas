@@ -218,7 +218,11 @@ function primary(id,key){
 function claimBody(id) {
   const c=evidence.claims[id];
   const key=c.citation.match(/REFERENCES\.md#([a-z0-9-]+)/)?.[1];
+  const configs=registeredLinks([id]).map(key=>globalThis.atlasCatalog.results[key]).filter(r=>r.configure);
+  const indexed=globalThis.atlasCatalog?.legacyConfigurations?.[id];
   return section(c.label,paragraph(evidenceLabels[claimEvidence(id)])+
+    (indexed?'<p><a href="../../'+enc(indexed)+'">Explore this result’s setup</a></p>':'')+
+    configs.map(r=>'<p><a href="../../'+enc(r.configure)+'">Explore setup · '+enc(r.title)+'</a></p>').join('')+
     (['atlas','literature'].includes(claimEvidence(id)) && !registeredLinks([id]).length ? paragraph('Lean declaration checked · Setup check pending') : '')+paragraph(c.statement)+paragraph(c.citation)+primary(id,key))+
     dl({[id.startsWith('new-') || ['r13-quadratic','r13-cubic','r13-f-quadratic','r13-f-cubic'].includes(id)?'Project argument':'Printed argument']:c.audit,'Local Lean evidence':c.lean,'Next obligation':c.next})+
     section('Theorem model',claimVariants[id].map(variantLink).join(''))+
@@ -233,11 +237,17 @@ function sourceLinks(text) {
   return text.includes('.lean#') ? [...text.matchAll(/\[[^\]]+\]\([^)]+\)/g)].map(m=>m[0]).join(' · ') : text;
 }
 function cardBody(base,v) {
-  const {values,metadata,vars}=specification(base,v);
+  const {values,metadata,vars,architecture}=specification(base,v);
   const groups=new Map(), missing=[], pending=[], sources=[];
   for(const [key,value] of Object.entries(values)){
     const def=evidence.fieldDictionary[key];
-    if(value===unspecified || value===unindexed){
+    if(key==='architecture' && architecture.value===unindexed){
+      const group=def.group;
+      if(!groups.has(group))groups.set(group,[]);
+      groups.get(group).push('<div data-field="architecture"><dt>Architecture</dt><dd><span>'+enc(architecture.text)+'</span></dd></div>');
+      continue;
+    }
+    if(key!=='architecture' && (value===unspecified || value===unindexed)){
       (value===unspecified?missing:pending).push(def.label);
       continue;
     }
@@ -248,7 +258,7 @@ function cardBody(base,v) {
     const origin=role==='Family'?'':('<small>'+enc(role)+'</small>');
     const ref=sources.indexOf(source)+1;
     groups.get(group).push('<div data-field="'+key+'"><dt title="'+enc(def.unit)+'">'+enc(def.label)+'</dt><dd><span>'+
-      enc(value)+'</span>'+origin+' <button class="spec-cite" data-action="spec-source" data-value="'+ref+'" aria-label="Go to source '+ref+'">['+ref+']</button></dd></div>');
+      enc(key==='architecture'?architecture.text:key==='mask'?AtlasMasks.indexed(value):value)+'</span>'+origin+' <button class="spec-cite" data-action="spec-source" data-value="'+ref+'" aria-label="Go to source '+ref+'">['+ref+']</button></dd></div>');
   }
   const rows=[...groups].map(([group,entries])=>section(group,'<dl class="spec-values">'+entries.join('')+'</dl>')).join('');
   const variantsHere=Object.values(variants).filter(item=>item.base===base);
@@ -257,7 +267,8 @@ function cardBody(base,v) {
   const familyNotes=Object.values(model.fields).map(paragraph).join('');
   const rowNote=v && modelRows[v.id]?.setting;
   const variantNote=v?.note || rowNote;
-  return nav+rows+
+  const configure = v && globalThis.atlasCatalog && "configure.html?setup="+encodeURIComponent(v.id);
+  return nav+(configure ? '<p><a href="../../'+enc(configure)+'">Explore architecture setup</a></p>' : '')+rows+
     (Object.keys(vars).length?section('Notation',dl(vars)):'')+
     (missing.length?'<details><summary>Unspecified by source ('+missing.length+')</summary><p>'+enc(missing.join(' · '))+'</p></details>':'')+
     (pending.length?'<details><summary>Fields awaiting curation ('+pending.length+')</summary><p>'+enc(pending.join(' · '))+'</p></details>':'')+
@@ -322,6 +333,13 @@ function taskBody(id){
 function cellBody(r,c) {
   const cell=grid.get(r,c),p=grid.pred(r,c),m=grid.model?.(r,c);
   const fields={[grid.axes[0]]:grid.rows.find(x=>x[0]===r)[1],[grid.axes[1]]:grid.cols.find(x=>x[0]===c)[1]};
+  const variant=m && specVariant(m.id);
+  if(variant){
+    const spec=specification(variant.base,variant);
+    if(spec.architecture) fields.Architecture=spec.architecture.text;
+    const wording=spec.values.mask;
+    if(wording && wording!==unindexed && wording!==inapplicable)fields['Visible keys']=AtlasMasks.indexed(wording);
+  }
   const mode=trackingTasks[p]?.decision
     ? (state.output==='prefix'?'All prefix decisions':'Final decision')
     : (state.output==='prefix'?'All prefix products':'Final product');
@@ -340,7 +358,13 @@ function cellBody(r,c) {
   if(cell.kind==='unknown')out+=paragraph('Valid setting awaiting a literature search. No verdict is recorded for this predicate.');
   if(cell.condition && state.view==='capabilities' && globalThis.atlasCatalog)
     out+=section('Conditional result','<a href="../../'+enc(conditionalPage(state.map,r,c,state.map==='tracking'?state.output:''))+'">Read the result and its premises</a>');
-  const claims=registeredLinks(cell.ids);
+  if (cell.record) out+='<p><a href="../../'+enc(globalThis.atlasCatalog.results[cell.record].configure)+'">Configure transformer</a></p>';
+  const slice=state.view==='assumptions' && slices[special(state.map,state.predicate)];
+  const [row,column]=slice && state.flip?[c,r]:[r,c];
+  const mapKey=gridResultId(state.map,row,column,state.map==='tracking'?state.output:'',slice && p);
+  const mapRecord=globalThis.atlasCatalog?.mapConfigurations?.[mapKey];
+  if(mapRecord && !cell.record) out+='<p><a href="../../configure.html?result='+enc(mapRecord)+'">Explore this grid answer</a></p>';
+  const claims=cell.record ? [cell.record] : registeredLinks(cell.ids);
   if(claims.length)out+=section('Registered claims',claims.map(id=>{
     const r=globalThis.atlasCatalog.results[id];
     return '<p><a href="../../result-'+enc(id)+'.html">'+enc(r.title)+'</a> · '+enc(r.label)+'</p>';

@@ -167,7 +167,7 @@ function verifySpec(base,v) {
     assert(value.trim(),where+' '+key);
     const meta=spec.metadata[key];
     checkSource(meta.source,where+' '+key);
-    if(v && !Object.hasOwn(v.fields,key)) {
+    if(v && !Object.hasOwn(v.fields,key) && !(key==='architecture' && evidence.transformerArchitectures.variants[v.id])) {
       const inherited=inheritedValues[key];
       assert.equal(value,inherited,where+' inheritance of '+key);
     }
@@ -185,6 +185,8 @@ function verifySpec(base,v) {
   if(spec.values.bits && /^O\(/.test(spec.values.bits))
     assert.notEqual(spec.values.object,'unspecified by source',where+' precision has no measured object');
 }
+for(const key of keys(evidence.transformerArchitectures.families)) assert.equal(families[key]?.type,'transformer',key);
+
 for(const base of keys(families))verifySpec(base);
 for(const v of Object.values(variants))verifySpec(v.base,v);
 for(const r of Object.values(modelRows)){

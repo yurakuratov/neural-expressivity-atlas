@@ -47,7 +47,7 @@ def load(catalog=ROOT / 'catalog'):
                                   or not r['uses']):
             raise ValueError(f"Derived claim requires steps and supporting results in {r['id']}")
         if 'contract' in r:
-            expected_contract(r, contracts)
+            expected_contract(r, contracts, groups)
         if 'module' in r or 'declaration' in r:
             if 'contract' not in r:
                 raise ValueError(f"Missing Lean setup contract in {r['id']}")
@@ -83,7 +83,7 @@ def location(r):
         raise ValueError(f"Expected one theorem {short} in {file}")
     return file, hits[0]
 
-def expected_contract(record, contracts):
+def expected_contract(record, contracts, groups=None):
     contract = contracts.get(record['contract'])
     if (not contract or contract['kind'] != record['kind']
             or sorted(contract['setups']) != sorted(record['setups'])
@@ -91,6 +91,14 @@ def expected_contract(record, contracts):
             or contract.get('endpoints') != record.get('endpoints')
             or not NAME.fullmatch(contract['proposition'])):
         raise ValueError(f"Setup does not match the Lean contract for {record['id']}")
+    if contract.get('parameters') == 'tracking':
+        setup = groups['setups'][record['setups'][0]]['tracking']
+        task = groups['tasks'][record['tasks'][0]]['lean']
+        if (not NAME.fullmatch(task) or setup['positions'] not in ('indexed', 'token')
+                or not re.fullmatch(r'mask\.[a-z]+(?:-[a-z]+)*', setup['mask'])):
+            raise ValueError(f"Invalid tracking setup in {record['id']}")
+        decoded = f'(NNExpressivity.Tracking.Mask.ofAtlasId "{setup["mask"]}").get (by decide)'
+        return f"{contract['proposition']} {task} .{setup['positions']} ({decoded})"
     return contract['proposition']
 
 
@@ -108,11 +116,12 @@ def verification_digest():
     return digest.hexdigest()
 
 
-def checked_results(revision, required=False):
+def verification_receipt(revision, required=False):
     receipt = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
-    if (receipt.get('digest') == verification_digest()
+    if (type(receipt.get('theoremCount')) is int
+            and receipt.get('digest') == verification_digest()
             and (not revision or receipt.get('revision') == revision)):
-        return receipt['results']
+        return receipt
     if required:
         raise ValueError('Missing or stale Lean verification. Run python3 scripts/check_lean.py.')
     return {}

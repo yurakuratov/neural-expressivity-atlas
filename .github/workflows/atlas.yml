@@ -30,7 +30,9 @@ jobs:
         if: steps.dependencies.outputs.cache-hit != 'true'
         run: lake exe cache get Mathlib.Tactic
       - name: Build library, inspect axioms, and compile downstream example
-        run: python3 scripts/check_lean.py
+        run: |
+          python3 scripts/check_lean.py
+          python3 scripts/test_tracking_contracts.py
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: lean-verification

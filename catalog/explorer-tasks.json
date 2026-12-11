@@ -1,0 +1,326 @@
+{
+  "prefix-count": {
+    "claims": [
+      "new-counter"
+    ],
+    "title": "Prefix count",
+    "description": "For a binary word, output the exact number of ones through every position."
+  },
+  "prefix-product-a4z5": {
+    "claims": [
+      "new-a4",
+      "new-a4-one",
+      "new-nope"
+    ]
+  },
+  "final-product-a4z5": {
+    "claims": [
+      "new-a4",
+      "new-a4-one",
+      "new-nope"
+    ],
+    "title": "A₄ × ℤ₅ final product",
+    "description": "Return the ordered product of the input word in A₄ × ℤ₅."
+  },
+  "prefix-sum-z60": {
+    "claims": [
+      "new-z60"
+    ],
+    "title": "ℤ₆₀ prefix sum",
+    "description": "Return the running sum modulo 60 at each position."
+  },
+  "final-sum-z60": {
+    "claims": [
+      "new-z60"
+    ],
+    "title": "ℤ₆₀ final sum",
+    "description": "Return the sum of the entire input modulo 60."
+  },
+  "prefix-product-a5": {
+    "claims": [
+      "new-a5-one"
+    ],
+    "title": "A₅ prefix products",
+    "description": "Return an ordered product in A₅ at every prefix."
+  },
+  "final-product-a5": {
+    "claims": [
+      "new-a5-one"
+    ],
+    "title": "A₅ final product",
+    "description": "Return the final ordered product in A₅."
+  },
+  "prefix-product-s5": {
+    "claims": [
+      "new-s5-one",
+      "dp44-prefix"
+    ],
+    "title": "S₅ prefix products",
+    "description": "Return an ordered product in S₅ at every prefix, with the multiplication convention in the cited statement."
+  },
+  "final-product-s5": {
+    "claims": [
+      "new-s5-one"
+    ],
+    "title": "S₅ final product",
+    "description": "Return the final ordered product in S₅."
+  },
+  "balanced-blocks": {
+    "claims": [
+      "r14-one",
+      "r14-two",
+      "lstm-count"
+    ],
+    "title": "Recognize aⁿbⁿ",
+    "description": "Decide whether the entire word consists of equally long blocks of a and b, in that order."
+  },
+  "balanced-prefix": {
+    "claims": [
+      "qr-prefix",
+      "lstm-prefix"
+    ],
+    "title": "Detect an aᵏbᵏ prefix",
+    "description": "Decide whether the word begins with a positive-length balanced pair of blocks."
+  },
+  "even-hamming": {
+    "claims": [
+      "haf-binary",
+      "hahn-hard-parity",
+      "svh-parity"
+    ],
+    "title": "Even Hamming weight",
+    "description": "Accept binary words containing an even number of ones."
+  },
+  "unary-even": {
+    "claims": [
+      "r06-gdn",
+      "yca-period"
+    ],
+    "title": "Even unary length",
+    "description": "Decide whether a unary word has even length."
+  },
+  "binary-parity-svh": {
+    "claims": [
+      "svh-phase-parity"
+    ],
+    "title": "Binary PARITY recognition (SVH)",
+    "description": "Recognize binary PARITY under the acceptance convention of the time-invariant SSM theorem."
+  },
+  "dyck": {
+    "claims": [
+      "haf-dyck",
+      "hahn-hard-dyck"
+    ],
+    "title": "Unbounded Dyck recognition",
+    "description": "Decide whether a bracket word is well nested, for the bracket alphabet in the statement."
+  },
+  "bounded-dyck": {
+    "claims": [
+      "yao-bounded",
+      "yca-bounded"
+    ],
+    "title": "Bounded Dyck recognition",
+    "description": "Decide bracket membership for fixed type count and depth bound."
+  },
+  "bounded-dyck-gen": {
+    "claims": [
+      "yao-gen",
+      "hewitt-simple",
+      "hewitt-lstm",
+      "hewitt-memory"
+    ],
+    "title": "Generate bounded Dyck",
+    "description": "At each prefix, separate valid next symbols by the probability threshold in the statement."
+  },
+  "capped-dyck-gen": {
+    "claims": [
+      "yao-hard-gen"
+    ],
+    "title": "Generate bounded Dyck with a length cap",
+    "description": "Predict the allowed next brackets for prefixes up to a supplied length cap."
+  },
+  "dyck-gen": {
+    "claims": [
+      "yao-gen-free"
+    ],
+    "title": "Generate unbounded Dyck",
+    "description": "Generate Dyck words for the stated alphabet without a fixed nesting-depth bound."
+  },
+  "shuffle-dyck": {
+    "claims": [
+      "bag-shuffle"
+    ],
+    "title": "Shuffle-Dyck recognition",
+    "description": "Decide the shuffle of independent single-type bracket languages."
+  },
+  "weak-majority": {
+    "claims": [
+      "haf-majority"
+    ],
+    "title": "Weak binary majority",
+    "description": "Accept when ones are at least as numerous as zeros, including ties."
+  },
+  "strict-majority": {
+    "claims": [
+      "sat-majority",
+      "pbm-majority"
+    ],
+    "title": "Strict majority",
+    "description": "Accept when the designated symbol is strictly more frequent; see the source for alphabet and domain."
+  },
+  "parity-loss": {
+    "claims": [
+      "cc-class-loss"
+    ],
+    "title": "PARITY classification loss",
+    "description": "Uniformly bound binary membership cross-entropy on all words at the requested tolerance."
+  },
+  "parity-next": {
+    "claims": [
+      "hahn-loss-parity"
+    ],
+    "title": "PARITY next-symbol prediction",
+    "description": "Predict the next symbol on the paper’s even-parity source under excess cross-entropy."
+  },
+  "dyck-next": {
+    "claims": [
+      "hahn-loss-dyck"
+    ],
+    "title": "Dyck next-symbol prediction",
+    "description": "Predict the next symbol under the two-bracket grammar distribution using cross-entropy."
+  },
+  "expr-answer": {
+    "claims": [
+      "feng-arith-direct"
+    ],
+    "title": "Arithmetic expression · final answer",
+    "description": "Compute the value of a valid finite-field expression."
+  },
+  "expr-trace": {
+    "claims": [
+      "feng-arith-cot"
+    ],
+    "title": "Arithmetic expression · solution trace",
+    "description": "Generate the prescribed evaluation transcript for a finite-field expression."
+  },
+  "eq-answer": {
+    "claims": [
+      "feng-eq-direct"
+    ],
+    "title": "Linear system · final answer",
+    "description": "Solve a uniquely solvable finite-field linear system."
+  },
+  "eq-trace": {
+    "claims": [
+      "feng-eq-cot"
+    ],
+    "title": "Linear system · solution trace",
+    "description": "Generate the prescribed elimination transcript for the linear system."
+  },
+  "fixed-cfl": {
+    "claims": [
+      "feng-cfl-direct"
+    ],
+    "title": "Fixed CFL membership",
+    "description": "For a fixed context-free language, decide membership of the input word."
+  },
+  "grammar-cfl": {
+    "claims": [],
+    "title": "Grammar and word membership",
+    "description": "Given a grammar and a word, decide membership."
+  },
+  "dp-trace": {
+    "claims": [
+      "feng-dp"
+    ],
+    "title": "Dynamic program transcript",
+    "description": "Generate the dynamic-programming trace under the four stated hypotheses."
+  },
+  "state-trajectory": {
+    "claims": [
+      "liu-all",
+      "liu-sol",
+      "liu-hard"
+    ],
+    "title": "All semiautomaton states",
+    "description": "Return the state reached at every prefix under the stated semiautomaton, resource and accuracy hypotheses."
+  },
+  "monoid-word": {
+    "claims": [
+      "r06-sol",
+      "r06-conv",
+      "soft-sol-upper"
+    ],
+    "title": "Finite monoid word problem",
+    "description": "Solve the word problem for the finite monoid specified by the theorem."
+  },
+  "group-tracking": {
+    "claims": [
+      "dcd-one",
+      "dcd-stack"
+    ],
+    "title": "Finite group prefix tracking",
+    "description": "Return the group state after each input symbol for the specified finite group."
+  },
+  "reachability": {
+    "claims": [
+      "zhu-graph"
+    ],
+    "title": "Promised graph reachability",
+    "description": "Choose the reachable candidate under the bounded-context graph promise."
+  },
+  "circuit-value": {
+    "claims": [
+      "r01-route",
+      "r01-cvp"
+    ],
+    "title": "Threshold circuit value",
+    "description": "Evaluate an encoded threshold circuit on its input."
+  },
+  "graph-refinement": {
+    "claims": [
+      "gin-wl",
+      "gin-beyond",
+      "gin-mean",
+      "gin-max"
+    ],
+    "title": "Graph distinction by color refinement",
+    "description": "Distinguish pairs of graphs in comparison to the 1-WL refinement test."
+  },
+  "continuous-approx": {
+    "claims": [
+      "cybenko-dense",
+      "llps-relu",
+      "llps-poly"
+    ],
+    "title": "Uniform function approximation",
+    "description": "Approximate every continuous target uniformly on the compact domain specified in the theorem."
+  },
+  "regular-membership": {
+    "claims": [
+      "dp44-reg",
+      "r05-reg",
+      "gru-reg",
+      "tok-reg",
+      "lstm-reg",
+      "r04-rnn",
+      "r04-ids4"
+    ],
+    "title": "Regular-language membership",
+    "description": "For each regular language, decide membership on the entire word under the stated acceptance convention."
+  },
+  "regular-prediction": {
+    "claims": [
+      "svh-predict"
+    ],
+    "title": "Regular-language prediction",
+    "description": "Predictively model a regular language under the paper’s prediction contract."
+  },
+  "support": {
+    "claims": [
+      "lin-support"
+    ],
+    "title": "Positive support of a generator",
+    "description": "Realize the specified language as the positive support of a locally normalized generator."
+  }
+}

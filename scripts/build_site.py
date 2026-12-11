@@ -9,9 +9,9 @@ import tempfile
 from html import escape as e
 from pathlib import Path
 from string import Template
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from fetch_sources import prepare
-from registry import ROOT, load, location, checked_results
+from registry import ROOT, load, location, verification_receipt
 
 REPO = 'https://github.com/yurakuratov/neural-expressivity-atlas'
 LEGACY = 'docs/expressivity/'
@@ -39,10 +39,75 @@ def payload(out, name, data):
     (out/name).write_text(json.dumps(data,ensure_ascii=False)+'\n')
 
 
+def lean_code_lines(path):
+    """Count source lines containing code, skipping whitespace and nested Lean comments."""
+    count = comment_depth = 0
+    in_string = False
+    for line in path.read_text(encoding='utf-8').splitlines():
+        has_code = in_string and bool(line.strip())
+        i = 0
+        while i < len(line):
+            if comment_depth:
+                if line.startswith('/-', i):
+                    comment_depth += 1
+                    i += 2
+                elif line.startswith('-/', i):
+                    comment_depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            elif in_string:
+                if line[i] == '"':
+                    in_string = False
+                i += 2 if line[i] == '\\' else 1
+            elif line.startswith('--', i):
+                break
+            elif line.startswith('/-', i):
+                comment_depth = 1
+                i += 2
+            elif line.startswith("""'"'""", i):
+                has_code = True
+                i += 3
+            else:
+                has_code |= not line[i].isspace()
+                in_string = line[i] == '"'
+                i += 1
+        count += has_code
+    return count
+
+
+def tracking_panels(results, setups, public):
+    """Render exact matches and the failed assumptions of each nearby proof."""
+    records = [r for r in results.values() if 'prefix-product-a4z5' in r['tasks']
+               and len(r['setups']) == 1 and 'tracking' in setups[r['setups'][0]]]
+    panels = []
+    for positions in ('indexed', 'token'):
+        for mask in ('mask.full', 'mask.causal'):
+            selected = dict(positions=positions, mask=mask)
+            matches, nearby = [], []
+            for r in records:
+                setup = setups[r['setups'][0]]['tracking']
+                reasons = [r['mismatch'][field] for field in selected if selected[field] != setup[field]]
+                title = link('result-'+r['id']+'.html', r['title'])
+                if reasons:
+                    nearby.append((len(reasons), '<li>'+title+'<p>'+e(' '.join(reasons))+'</p></li>'))
+                else:
+                    matches.append('<article><h3>'+e(r['kind'])+' · '+title+'</h3><p class="label">'+
+                                   e(public[r['id']]['label'])+'</p><p>'+e(r['claim'])+'</p><p>'+
+                                   e(r['correspondence'])+'</p></article>')
+            answer = ''.join(matches) or '<p>No matching checked proof in this comparison.</p>'
+            hidden = '' if (positions, mask) == ('indexed', 'mask.full') else ' hidden'
+            panels.append(f'<section data-positions="{positions}" data-mask="{mask}"{hidden}>'
+                          +'<h2>Applicable results</h2>'+answer+'<h2>Nearby proofs</h2><ul>'+
+                          ''.join(html for _,html in sorted(nearby))+'</ul></section>')
+    return ''.join(panels)
+
+
 def build(out, revision, require_verification=False):
     db = load()
     papers, setups, tasks, results, gaps = (db[k] for k in ('papers','setups','tasks','results','gaps'))
-    verified = checked_results(revision, require_verification)
+    receipt = verification_receipt(revision, require_verification)
+    verified = receipt.get('results', {})
     by_legacy = {}
     public = {}
     for id,r in results.items():
@@ -58,9 +123,16 @@ def build(out, revision, require_verification=False):
             key = 'awaiting'
         public[id] = dict(title=r['title'],evidence=key,derived=bool(r.get('derivation')),paper=r.get('paper'),
                           item=r.get('auditItem'),declaration=r.get('declaration'))
-    public_catalog = dict(results=public,byLegacy=by_legacy)
+    tracking_records = {r['setups'][0]:r['id'] for r in results.values()
+                        if r['tasks'] == ['prefix-product-a4z5'] and len(r['setups']) == 1
+                        and 'tracking' in setups[r['setups'][0]]}
+    tracking_links = {setup:'configure.html?'+urlencode(dict(setup=setup,task='prefix-product-a4z5'))
+                      for setup,id in tracking_records.items()}
+    public_catalog = dict(results=public, byLegacy=by_legacy, trackingLinks=tracking_links,
+                          a4z5PrefixRecords=tracking_records)
     registry = json.loads(subprocess.check_output(['node','scripts/export_setups.cjs'],cwd=ROOT,
                           input=json.dumps(public_catalog),text=True))
+    audited_papers = registry.pop('auditedPaperCount')
     labels = registry.pop('labels')
     legacy_search = registry.pop('search')
     reverse = registry.pop('reverse')
@@ -69,6 +141,8 @@ def build(out, revision, require_verification=False):
         if row['derived'] and row['evidence'] != 'derived':
             row['label'] = labels['derived']+' · '+row['label']
         row['verification'] = 'Setup checked' if verified.get(id,{}).get('contract') else row['label']
+    mask_source_wordings = registry.pop('maskSourceWordings')
+    mask_ids = set(registry.pop('maskIds'))
     variants = registry['variants']
     for id, variant in variants.items():
         variant['url'] = LEGACY + 'index.html#panel=variant&item=' + id
@@ -87,8 +161,159 @@ def build(out, revision, require_verification=False):
                     raise ValueError(f'Unknown architecture field {field} in {id}')
         variants[id] = {**variant, 'title':setup['title'], 'family':setup['family']}
     for id,v in variants.items():
+        v['configure'] = 'configure.html?'+urlencode(dict(setup=id))
         v['claims']=[dict(id=k,title=r['title'],label=public[k]['label'])
                      for k,r in results.items() if id in r['setups']]
+    legacy_configurations = registry.pop('legacyConfigurations')
+    editor_records = {}
+    for id, r in results.items():
+        models = r['setups']
+        public[id]['configure'] = 'configure.html?result='+quote(id)
+        editor_records[id] = dict(setups=models, claim=r['claim'], scope=r['correspondence'],
+                                  title=r['title'], label=public[id]['label'], kind=r['kind'],
+                                  verification=public[id]['verification'], tasks={k:tasks[k]['title'] for k in r['tasks']},
+                                  roles=r.get('endpoints', {}), condition=r.get('condition'),
+                                  paper=r.get('paper'), locator=r.get('locator'),
+                                  source=papers[r['paper']]['recordUrl'] if r.get('paper') else None)
+        if 'mismatch' in r and 'tracking' in setups[models[0]]:
+            editor_records[id].update(mismatch=r['mismatch'], tracking=setups[models[0]]['tracking'])
+
+    task_index = {k:dict(title=t['title'], description=t['success'], url='task-'+k+'.html')
+                  for k,t in tasks.items()}
+    legacy_tasks = {}
+    for task, descriptor in json.loads((ROOT/'catalog/explorer-tasks.json').read_text()).items():
+        if task not in task_index:
+            task_index[task] = {k:descriptor[k] for k in ('title','description')}
+        for claim in descriptor['claims']:
+            if claim not in legacy_configurations and claim not in by_legacy:
+                raise ValueError(f'Unknown claim {claim} for explorer task {task}')
+            legacy_tasks.setdefault(claim, {})[task] = task_index[task]['title']
+    legacy_links = {}
+    for id, claim in legacy_configurations.items():
+        models = claim['setups']
+        key = 'claim-'+id
+        origin = LEGACY+'index.html#'+urlencode(dict(map=claim['map'], panel='claim', item=id))
+        paper = papers.get(claim.get('paper'), {})
+        editor_records[key] = dict(claim, setups=models, roles={}, origin=origin, tasks=legacy_tasks.get(id,{}),
+                                   verification='Setup correspondence awaits checking',
+                                   kind='Indexed statement', source=paper.get('recordUrl'),
+                                   locator=paper.get('version','Source record'))
+        legacy_links[id] = 'configure.html?result='+quote(key)
+    public_catalog['legacyConfigurations'] = legacy_links
+    audit_links = {}
+    for item in registry.pop('auditConfigurations'):
+        paper, node = item['paper'], item['id']
+        existing = [id for id,r in public.items() if r['paper'] == paper and r['item'] == node]
+        if existing:
+            continue  # The paper viewer already links the registered statements individually.
+        key = f'audit-{paper}-{node}'
+        audit_links.setdefault(paper, {})[node] = 'configure.html?result='+key
+        # Only share a task when all of the item's indexed claims have it.
+        shared_tasks = set.intersection(*(set(legacy_tasks.get(id,{})) for id in item['claims'])) if item['claims'] else set()
+        origin = LEGACY+'papers.html#'+urlencode(dict(paper=paper,item=node))
+        scope = re.sub(r'\[([^\]]+)\]\[[^\]]+\]', r'\1', item['scope'])
+        counterexample = item.get('verdict') == 'counterexample'
+        editor_records[key] = dict(title='Paper '+paper+' · '+item['title'], setups=item['setups'],
+            tasks={id:task_index[id]['title'] for id in sorted(shared_tasks)}, origin=origin,
+            claim=scope if counterexample else item['claim'], scope=scope, paper=paper, roles={},
+            source=papers[paper]['recordUrl'], locator=item['locator'],
+            kind='Counterexample' if counterexample else 'Paper audit', label=labels.get(item['evidence']) or ('Proof obstruction' if item.get('verdict') == 'obstruction' else item['verdict']),
+            verification='Setup correspondence awaits checking')
+    public_catalog['auditConfigurations'] = audit_links
+    predicate_tasks = {
+        'ones':'prefix-count','count':'balanced-blocks','prefix':'balanced-prefix','bitparity':'even-hamming',
+        'parity':'unary-even','oddParity':'final-parity','majority':'strict-majority','graph':'reachability',
+        'soluble':'monoid-word','converse':'monoid-word','positiveP':'support','allreg':'regular-membership',
+        'regular':'regular-membership','dense':'continuous-approx','wl':'graph-refinement','beyond':'graph-refinement',
+        'cvpd':'circuit-value','shuffleDyck':'shuffle-dyck','boundedDyck':'bounded-dyck','dyckOne':'dyck',
+        'genBounded':'bounded-dyck-gen','dyckSpace':'bounded-dyck-gen','genCapped':'capped-dyck-gen','genDyck':'dyck-gen',
+        'lossParity':'parity-next','lossDyck':'dyck-next','classLoss':'parity-loss','arithAnswer':'expr-answer',
+        'eqAnswer':'eq-answer','allCFL':'fixed-cfl','cfgInput':'grammar-cfl','dpSim':'dp-trace',
+        'dfaStates':'state-trajectory','solvStates':'state-trajectory','nonsolvStates':'state-trajectory'
+    }
+    task_index['prefix-strict-majority'] = dict(title='Strict majority at every prefix',
+        description='Return one strict-majority decision per prefix of the nonempty binary word in one run.')
+    sequence_suffix = dict(xor='parity',z60='sum-z60',a4z5='product-a4z5',a5='product-a5',s5='product-s5')
+    map_links = {}
+    bound_fields = {
+        'Depth':'depth','Transformer depth':'depth','Heads':'heads','Width':'width','Scalar precision':'bits',
+        'Precision':'bits','Position encoding':'pe','Number format':'data','Arithmetic':'round',
+        'Readout':'read','Input':'input','Input / decision':'input','Padding':'padding','Local operations':'local'
+    }
+    for entry in legacy_search:
+        projection = entry.pop('explorer', None)
+        if not projection:
+            continue
+        map_id, setup = projection['id'], projection['setup']
+        if projection.get('record'):
+            map_links[map_id] = projection['record']
+            continue
+        predicate, output = projection['predicate'], projection.get('output')
+        task = predicate_tasks.get(predicate)
+        if output and predicate in sequence_suffix:
+            task = output+'-'+sequence_suffix[predicate]
+        elif predicate == 'majority' and output == 'prefix':
+            task = 'prefix-strict-majority'
+        if setup == 'feng-arith-cot' and predicate == 'arithAnswer':
+            task = 'expr-trace'
+        elif setup == 'feng-eq-cot' and predicate == 'eqAnswer':
+            task = 'eq-trace'
+        origin = entry.get('resultPage') or entry['url']
+        key = origin.removeprefix('result-').removesuffix('.html') if entry.get('resultPage') else map_id
+        if setup not in variants:
+            template = projection['template']
+            # Some bounds define their model only in the bounds table. Reuse its field descriptions.
+            values = {}
+            for label,value in template['values'].items():
+                field = bound_fields.get(label) or 'bound-'+re.sub('[^a-z0-9]+','-',label.lower()).strip('-')
+                if label == 'Attention / mask' and value == 'Softmax · causal or full visibility':
+                    values.update(rule='softmax', mask='causal or full visibility')
+                    continue
+                registry['fields'].setdefault(field,dict(label=label,unit='As defined in the architecture bound',group='Architecture bounds'))
+                values[field] = value
+            variants[setup] = dict(title=template['title'],values=values,family='Transformer',url=entry['url'],
+                                   claims=[],configure='configure.html?'+urlencode(dict(setup=setup)))
+        map_links[map_id] = key
+        evidence = labels[entry['evidence']]
+        checked = entry['evidence'] in ('atlas','literature')
+        answer = projection.get('answer') or entry.get('answer') or entry['kind']
+        editor_records[key] = dict(title=entry['title'], setups=[setup],
+            tasks={task:task_index[task]['title']} if task else {}, origin=origin, kind=answer,
+            label=evidence, roles={}, condition=(entry.get('condition') or '').removeprefix('if '),
+            claim=projection['description'] or entry['title'], scope=entry['kind']+' · '+answer,
+            projection=not bool(entry.get('resultPage')), verification='Lean declaration checked · Setup check pending' if checked else evidence)
+    public_catalog['mapConfigurations'] = map_links
+    for key, row in editor_records.items():
+        if (not row['setups'] and not key.startswith('audit-')) or any(model not in variants for model in row['setups']):
+            raise ValueError(f'Unknown or missing architecture for {key}')
+    payload(out,'configuration-tasks.json',task_index)
+    payload(out,'configuration-results.json',editor_records)
+    pending_architecture = registry.pop('pendingArchitecture')
+    architecture_reviews = registry.pop('architectureReviews')
+    for setup_id in architecture_reviews:
+        if variants.get(setup_id, {}).get('family') != 'Transformer':
+            raise ValueError(f'Architecture review needs an indexed transformer setup: {setup_id}')
+    for setup_id, variant in variants.items():
+        if variant['family'] == 'Transformer':
+            architecture = architecture_reviews.get(setup_id, variant.get('architecture', pending_architecture))
+            authored = setups.get(setup_id, {}).get('fields', {})
+            if 'architecture' in authored and authored['architecture'] != architecture['value']:
+                raise ValueError(f'Architecture field and source review disagree for {setup_id}')
+            variant['architecture'] = architecture
+            variant['values'] = {**variant['values'], 'architecture':architecture['value']}
+        wording = variant['values'].get('mask')
+        status_values = ('unspecified by source','not yet indexed','not applicable','unrestricted by definition')
+        if not wording:
+            continue
+        authored_fields = setups.get(setup_id, {}).get('fields', {})
+        mask_id = wording if 'mask' in authored_fields else mask_source_wordings.get(wording, wording)
+        if mask_id not in mask_ids and mask_id not in status_values:
+            raise ValueError(f'Unmapped mask wording for {setup_id}: {wording}')
+        variant['maskWording'] = setups.get(setup_id, {}).get('maskWording') or wording
+        variant['values'] = {**variant['values'], 'mask':mask_id}
+        tracking = setups.get(setup_id, {}).get('tracking')
+        if tracking and tracking['mask'] != variant['values']['mask']:
+            raise ValueError(f'Tracking proof mask disagrees with the indexed model for {setup_id}')
     payload(out,'architectures.json',registry)
     stamp = link(REPO+'/commit/'+revision,revision[:10]) if revision else 'Local preview'
     def page(name,title,body):
@@ -99,10 +324,15 @@ def build(out, revision, require_verification=False):
         return cards(records,'result-',lambda r:r['kind']+' · '+public[r['id']]['label'])
     def setup_link(id):
         return link('compare.html?left='+id,variants[id]['title'])
+    def architecture_details(models):
+        rows = []
+        for model in models:
+            record = variants[model].get('architecture')
+            if record:
+                rows.append(('Architecture · '+variants[model]['title'], record['text']))
+        return terms(rows) if rows else ''
     def result_link(id):
         return link('result-'+id+'.html',results[id]['title'])
-    titles = [('uniform-simulation','General simulation'),('prefix-xor','One-layer prefix tracker'),('decision-xor','Final decision family')]
-    walk = '<aside class="walk"><h2>The PARITY walkthrough</h2><ol>'+''.join('<li>'+link('result-'+key+'.html',title)+'</li>' for key,title in titles)+'</ol></aside>'
     collections = grid([
         tile(LEGACY+'architectures.html','Architecture bounds','Browse constructions and exclusions by task, resources, and output.'),
         tile(LEGACY+'papers.html','Paper audits','Inspect theorem statements, counterexamples, and repairs.'),
@@ -111,16 +341,23 @@ def build(out, revision, require_verification=False):
         tile('contribute.html','Open questions','Find a scoped question or submit a result.'),
     ])
     home = Template((ROOT/'site/home.html').read_text())
-    page('index.html', 'Home', home.substitute(walk=walk, collections=collections, filters=''.join(
+    lean_files = (ROOT/'lean').rglob('*.lean')
+    counts = dict(audited_papers=f'{audited_papers:,}',
+                  code_lines=f'{sum(map(lean_code_lines, lean_files)):,}',
+                  checked_results=f'{len(verified):,}' if receipt else 'Pending',
+                  checked_theorems=f"{receipt['theoremCount']:,}" if receipt else 'Pending')
+    page('index.html', 'Home', home.substitute(**counts, collections=collections, filters=''.join(
         '<option value="'+k+'">'+e(v)+'</option>' for k,v in labels.items() if k not in ('pending','na'))))
     page('tasks.html','Task setups','<h1>Task setups</h1><p class="lead">Choose the input, output timing, and criterion for a correct answer.</p>'+cards(tasks.values(),'task-',lambda r:r['output'])+'<h2>More tasks in the atlas</h2>'+link(LEGACY+'index.html#map=tracking','Group products and state tracking')+' · '+link(LEGACY+'index.html#map=formal','Formal languages'))
     for id,t in tasks.items():
         covered=[r for r in results.values() if id in r['tasks']]
         related=[g for g in gaps.values() if g['task']==id]
         contract_lean = '<pre>import NNExpressivity\n#check '+e(t['lean'])+'</pre>' if t.get('lean') else ''
-        body=link('tasks.html' ,'Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([*t.get('parameters',{}).items(), *((k.title(),t[k]) for k in ('input','domain','output','timing','success'))])+contract_lean+'<h2>Results and evidence</h2>'+result_cards(covered)+'<p>'+link(t['comparison'],'Compare constructions, exclusions, and literature evidence for this output')+'</p>'
+        body=link('tasks.html' ,'Task setups')+'<h1>'+e(t['title'])+'</h1>'+terms([*t.get('parameters',{}).items(), *((k.title(),t[k]) for k in ('input','domain','output','timing','success'))])+contract_lean+'<h2>Results and evidence</h2>'+result_cards(covered)+'<p>'+link(tracking_links['track-indexed'] if id=='prefix-product-a4z5' else t['comparison'],t.get('comparisonLabel','Compare constructions, exclusions, and literature evidence for this output'))+'</p>'
         if related: body+='<h2>Open work</h2>'+''.join(link('contribute.html#'+g['id'],g['title']) for g in related)
         page('task-'+id+'.html',t['title'],body+'<h2>Compare task contracts</h2>'+cards([x for x in tasks.values() if x['id']!=id],'task-',lambda r:r['output']))
+    config = Template((ROOT/'site/configure.html').read_text())
+    page('configure.html', 'Explore architecture setups', config.substitute(panels=tracking_panels(results, setups, public)))
     page('compare.html', 'Compare architectures', (ROOT/'site/compare.html').read_text())
     page('results.html','Results','<h1>Results</h1>'+result_cards(results.values())+'<h2>Explore the wider collection</h2>'+link(LEGACY+'papers.html','Published papers and audits')+' · '+link(LEGACY+'index.html','Literature, derived bounds, and gaps'))
     for id,r in results.items():
@@ -131,11 +368,14 @@ def build(out, revision, require_verification=False):
         if r.get('condition'):
             body += '<p><strong>Conditional on '+e(r['condition'])+'</strong></p>'
         body += '<p class="lead">'+e(r['claim'])+'</p><h2>Scope and hypotheses</h2><p>'+e(r['correspondence'])+'</p>'
+        if id in editor_records:
+            body += '<p>'+link(public[id]['configure'],'Explore this result’s setup')+'</p>'
         ends = r.get('endpoints',{})
         for role,setup in ends.items():
             body += '<p>'+role.title()+' setup · '+setup_link(setup)+'</p>'
         body += '<p>'+' · '.join([setup_link(k) for k in r['setups'] if k not in ends.values()]
                                   +[link('task-'+k+'.html',tasks[k]['title']) for k in r['tasks']])+'</p>'
+        body += architecture_details(r['setups'])
         if 'paper' in r:
             p=papers[r['paper']]
             body += '<p>'+link('source-'+p['id']+'.html',p['title'])+' · '+link(p['recordUrl'],p['version']+' · '+r['locator'])+'</p>'
@@ -212,6 +452,9 @@ def build(out, revision, require_verification=False):
             for key in premises or []:
                 body+='<p>'+link(LEGACY+'index.html#panel=claim&item='+key,'Premise and evidence · '+key)+'</p>'
             body+='<p>'+link(grid_url,'Inspect the exact model and task in the grid')+'</p>'
+            key = result_page.removeprefix('result-').removesuffix('.html')
+            body+='<p>'+link('configure.html?result='+key,'Explore this result’s setup')+'</p>'
+            body += architecture_details(editor_records[key]['setups'])
             page(result_page,entry['title'],body)
             entry['url']=result_page
     search.extend(legacy_search)
@@ -222,7 +465,7 @@ def build(out, revision, require_verification=False):
     copy_legacy(out,papers,revision)
     (out/LEGACY/'registered-claims.js').write_text(public_js)
     shutil.copytree(ROOT/'site/brand',out/'brand')
-    for name in ('atlas.css','atlas.js'): shutil.copyfile(ROOT/'site'/name,out/name)
+    for name in ('atlas.css','atlas.js','configure.js'): shutil.copyfile(ROOT/'site'/name,out/name)
 
 
 def copy_legacy(out,papers,revision):

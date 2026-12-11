@@ -80,6 +80,11 @@ function hardGroupExclusions(id,prefix){
   }
   return cells;
 }
+// The final-product cells share legacy citations but have a separate output contract.
+for (const [setup, record] of Object.entries(globalThis.atlasCatalog?.a4z5PrefixRecords || {})) {
+  const row = modelRows[setup];
+  row.prefixCells.a4z5 = {...row.prefixCells.a4z5, record};
+}
 function searchedProduct(model, task, prefix) {
   const name = trackingTasks[task].name;
   const source = model === 's4'

@@ -1,0 +1,84 @@
+<div id="result-explorer">
+  <h1>Explore architecture setups</h1>
+  <div class="query-selectors">
+    <div><label for="architecture-choice">Architecture setup</label><select id="architecture-choice"></select></div>
+    <div><label for="task-choice">Task</label><select id="task-choice"></select></div>
+  </div>
+  <div class="setup-workspace">
+    <section aria-labelledby="setup-title">
+      <div id="whole-model" class="setup-fields"></div>
+      <div class="scope-bar">
+        <h2 id="setup-title">Architecture setup</h2>
+        <select id="edit-scope" aria-label="Edit at"><option value="stack">Stack defaults</option><option value="layer">Layer override</option><option value="head">Head override</option></select>
+        <span id="scope-indexes" hidden>
+          <label>Layer <input id="layer-index" type="number" min="1" value="1"></label>
+          <label id="head-label" hidden>Head <input id="head-index" type="number" min="1" value="1"></label>
+        </span>
+      </div>
+      <a class="mobile-proof-link" href="#result-for-setup">View matching results ↓</a>
+      <p id="no-setup-record" hidden>This paper audit has no indexed architecture setup. Select one to explore its results.</p>
+      <div id="field-groups"></div>
+      <details class="setup-notes" open><summary>Task contract</summary><p id="task-contract"></p></details>
+      <details id="mask-glossary" class="setup-notes" hidden>
+        <summary>Mask names, IDs and formulas</summary>
+        <p>V(i) contains the keys visible to query i. K is the supplied key domain, including any markers in the setup. Eᵢ is the exclusion set specified for query i.</p>
+        <dl class="contract" id="mask-definitions"></dl>
+      </details>
+      <label id="field-help" class="field-help"><input type="checkbox" id="show-definitions"> Show field definitions and inherited values</label>
+      <details class="setup-notes" id="override-help"><summary>How overrides and Any work</summary>
+        <p>Layers inherit stack defaults. Heads inherit their layer’s settings. Choose Inherit to follow the parent again. Any leaves a field unconstrained in the query.</p>
+        <p>“Unspecified by source” records an omission in the paper. “Not yet indexed” records missing catalog data. “Unrestricted by definition” is an explicit mathematical choice. “Not applicable” means there is no such component.</p>
+      </details>
+    </section>
+    <aside class="setup-answer" aria-labelledby="result-for-setup">
+      <h2 id="result-for-setup">Matching results</h2>
+      <section id="pinned-comparison" hidden>
+        <h3>Pinned theorem</h3>
+        <p><a id="original-result"></a></p>
+        <p id="pin-comparison"></p>
+        <details class="setup-notes" id="evidence-notes"><summary>Original claim and evidence</summary>
+          <strong id="starting-evidence"></strong><p id="original-claim"></p><p id="original-source"></p>
+        </details>
+        <button type="button" id="restore-pin">Restore theorem setup</button>
+        <button type="button" id="unpin">Unpin</button>
+      </section>
+      <div id="matching-results" aria-live="polite"></div>
+      <div id="config-verdict"></div>
+      <div id="changes-block" hidden><h3>Architecture edits</h3><div id="config-diff"></div>
+        <button type="button" id="restore-setup">Reset architecture edits</button>
+      </div>
+      <p id="tracking-comparison" hidden></p>
+  <details id="head-roles" hidden><summary>Head definitions in the paper</summary>
+    <dl class="contract">
+      <dt>Layer 1 · Head 1</dt><dd>Zero queries and keys give uniform attention. Its two values count the ones and CLS, producing k/N and 1/N.</dd>
+      <dt>Layer 1 · Head 2</dt><dd>The value matrix is zero, so this head adds zero. The feedforward block marks position k with value 1/N.</dd>
+      <dt>Layer 2 · Head 1</dt><dd>At CLS this head favors odd positions and adds the weighted marker.</dd>
+      <dt>Layer 2 · Head 2</dt><dd>At CLS this head favors even positions and subtracts the weighted marker. Both heads use the same strength c &gt; 0.</dd>
+    </dl>
+  </details>
+      <details id="input-trace" hidden><summary>Trace a binary word</summary><label>Input bits <input id="trace-word" value="1000000" maxlength="128" pattern="[01]*" autocomplete="off" spellcheck="false"></label><p id="trace-output" aria-live="polite"></p></details>
+    </aside>
+  </div>
+</div>
+<script defer src="configure.js"></script>
+<div id="quick-tracker" hidden>
+<p class="crumb"><a href="compare.html">Architectures</a> / Tracking transformer</p>
+<h1>Configure transformer</h1>
+<p class="lead">Which setups compute every <a href="task-prefix-product-a4z5.html">A₄ × ℤ₅ prefix product</a> in one forward pass?</p>
+<div class="config-controls">
+  <div class="pair">
+    <div><label for="positions">Positions</label><select id="positions">
+      <option value="indexed">Token + index</option><option value="token">Token only</option>
+    </select></div>
+    <div><label for="mask">Mask</label><select id="mask">
+      <option value="mask.full">Full</option><option value="mask.causal">Causal</option>
+    </select></div>
+  </div>
+  <p id="execution-description"></p>
+</div>
+<div id="proof-comparison" aria-live="polite">$panels</div>
+<section class="section"><h2>Fixed assumptions</h2>
+  <p>One group element per input token. At each layer, every position uses the same scoring, contribution and update functions. Each head sums aligned values and truncates once per reduction. The mask selects keys for both the score normalizer and the contribution sum.</p>
+  <p>Each position uses the same pointwise readout. The network and readout may depend on word length. Success requires every prefix label, in order, including an empty output for the empty word.</p>
+</section>
+<p><a id="tracker-editor">Explore this result’s setup and overrides</a></p></div>

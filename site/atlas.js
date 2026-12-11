@@ -65,6 +65,38 @@ async function start() {
       .filter(Boolean)
       .join(" · ");
   }
+  if (get("proof-comparison") && !params.has("result") && (params.has("positions") || params.has("mask"))) {
+    get("quick-tracker").hidden = false;
+    get("result-explorer").hidden = true;
+    const positions = get("positions");
+    const mask = get("mask");
+    function restore() {
+      const query = new URLSearchParams(location.search);
+      positions.value = query.get("positions") === "token" ? "token" : "indexed";
+      const selected=query.get("mask") ?? AtlasMasks.full;
+      mask.value=selected;
+      const source = positions.value === "token" ? "positionless-a4z5-prefix" : "indexed-a4z5-prefix";
+      const editorUrl="configure.html?"+new URLSearchParams({result:source,"stack.mask":selected});
+      if(!mask.value){ location.replace(editorUrl); return; }
+      get("tracker-editor").href=editorUrl;
+      for (const panel of get("proof-comparison").children) {
+        panel.hidden = panel.dataset.positions !== positions.value || panel.dataset.mask !== mask.value;
+      }
+      get("execution-description").textContent = [
+        positions.value === "token" ? "Embedding receives only the group element." :
+          "Embedding receives the group element and its zero-based index.",
+        AtlasMasks.describe(mask.value),
+      ].join(" ");
+    }
+    function selectSetup() {
+      const query = new URLSearchParams({ positions: positions.value, mask: mask.value });
+      history.pushState(null, "", "?" + query);
+      restore();
+    }
+    positions.onchange = mask.onchange = selectSetup;
+    window.addEventListener("popstate", restore);
+    restore();
+  }
   if (!get("left")) return;
   const { variants, fields } = await (await fetch("architectures.json")).json();
   const entries = Object.entries(variants).sort((a, b) =>
@@ -108,8 +140,8 @@ async function start() {
       const row = body.insertRow();
       for (const v of [
         field.label,
-        av ?? "not applicable",
-        bv ?? "not applicable",
+        key==="architecture" && a.architecture ? a.architecture.text : key==="mask" && a.maskWording ? AtlasMasks.indexed(a.maskWording,av) : av ?? "not applicable",
+        key==="architecture" && b.architecture ? b.architecture.text : key==="mask" && b.maskWording ? AtlasMasks.indexed(b.maskWording,bv) : bv ?? "not applicable",
       ])
         row.insertCell().textContent = v;
     }
@@ -124,7 +156,6 @@ async function start() {
     const panel=get("setup-claims");
     panel.replaceChildren();
     for (const variant of new Set([a,b])) {
-      if (!variant.claims?.length) continue;
       const heading=document.createElement("h2");
       heading.textContent="Results for "+variant.title;
       const list=document.createElement("ul");
@@ -134,7 +165,13 @@ async function start() {
         link.textContent=claim.title+" · "+claim.label;
         li.append(link); list.append(li);
       }
-      panel.append(heading,list);
+      if (list.childElementCount) panel.append(heading,list);
+      if (variant.configure) {
+        const customize = document.createElement("a");
+        customize.href = variant.configure;
+        customize.textContent = "Explore architecture setup · " + variant.title;
+        panel.append(customize);
+      }
     }
     history.replaceState(
       null,
