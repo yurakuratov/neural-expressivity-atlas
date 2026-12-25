@@ -1,0 +1,30 @@
+{
+  "id": "mamba-bit-to-mamba2-bit",
+  "title": "A binary scan can share decay per head",
+  "origin": "atlas",
+  "kind": "Simulation",
+  "setups": [
+    "mamba-bit",
+    "mamba2-bit"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "endpoints": {
+    "source": "mamba-bit",
+    "target": "mamba2-bit"
+  },
+  "claim": "Use one head per hidden coordinate and account for the original buffer. The width can change.",
+  "correspondence": "Only the wiring follows Mamba and Mamba-2. Both interfaces allow arbitrary local tables, including bit flips, with binary cells and buffers. Repacking may change width. The proof does not identify the two numerical networks.",
+  "module": "Research.LanguageFamilies.PairCertificate",
+  "declaration": "NNExpressivity.Families.mamba_to_two",
+  "contract": "lf_mamba_to_two",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

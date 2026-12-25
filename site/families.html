@@ -1,0 +1,37 @@
+<link rel="stylesheet" href="families.css">
+<div id="families">
+  <header class="lf-head">
+    <h1>Language families</h1>
+    <a href="compare.html">Compare assumptions</a> <a href="family-notes.html">Definitions and arguments</a>
+  </header>
+  <p class="lf-intro">
+    Read each row against its column. A fixed recognizer must decide every word, including ε.
+    Select a cell to inspect both directions under the stated memory and precision limits.
+    B1 and B2 use arbitrary binary tables with Mamba-style wiring.
+    <a href="family-notes.html#binary-tables">Why their parity witness needs a bit flip</a>.
+  </p>
+  <div class="lf-bar">
+    <div class="lf-views" role="group" aria-label="Table columns">
+      <button type="button" data-view="models" aria-pressed="true">Models × models</button>
+      <button type="button" data-view="classes" aria-pressed="false">Models × classes</button>
+    </div>
+    <ul id="lf-legend" aria-label="Relation symbols"></ul>
+  </div>
+  <p id="lf-notice" role="status"></p>
+  <div class="lf-work">
+    <div class="lf-scroll">
+      <table id="lf-table" role="grid" aria-label="Inclusions between language families"></table>
+    </div>
+    <section class="lf-inspector" aria-labelledby="lf-pair">
+      <h2 id="lf-pair" aria-live="polite"></h2>
+      <button type="button" id="lf-swap">Swap row and column</button>
+      <div id="lf-detail"></div>
+    </section>
+  </div>
+  <p><a href="result-family-pair-inclusion.html">Pairwise inclusion theorem</a> ·
+    <a href="result-dfa-compiler-widths.html">DFA simulation widths</a> ·
+    <a href="result-path-context-free.html">Stack paths and CFL</a></p>
+  <noscript><p>This table needs JavaScript.</p></noscript>
+</div>
+<script id="family-data" type="application/json">$data</script>
+<script src="families.js" defer></script>

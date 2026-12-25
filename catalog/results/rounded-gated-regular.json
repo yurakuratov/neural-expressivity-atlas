@@ -1,0 +1,25 @@
+{
+  "id": "rounded-gated-regular",
+  "title": "Nearest-grid gated delta memory falls strictly below REG",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "gated-rounded"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Finite storage gives the upper bound. On a repeated letter, the window settles and a strict potential increase forces the memory to stabilize.",
+  "correspondence": "Gated Delta Networks §3.1 motivates the update. Keys have unit norm, gates lie in (0,1), and each exact write rounds to a nearest grid point. A toggle cannot be realized.",
+  "module": "Research.LanguageFamilies.ScanCompare",
+  "declaration": "NNExpressivity.Families.gated_lt_regular",
+  "contract": "lf_gated_lt_regular",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

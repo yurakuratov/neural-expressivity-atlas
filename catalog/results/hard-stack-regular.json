@@ -1,0 +1,25 @@
+{
+  "id": "hard-stack-regular",
+  "title": "A real-time hard stack strictly extends REG",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "hard-stack"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "A finite controller can ignore its stack. A stack can also distinguish arbitrarily many prefixes by pushing on a and popping on b.",
+  "correspondence": "Joulin and Mikolov §4.2 motivates the action interface. We use discrete choices and unbounded height. The proof does not apply to a fixed-depth buffer with mixed actions.",
+  "module": "Research.LanguageFamilies.StackLower",
+  "declaration": "NNExpressivity.Families.regular_lt_stack",
+  "contract": "lf_regular_lt_stack",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

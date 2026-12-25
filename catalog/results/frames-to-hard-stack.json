@@ -1,0 +1,30 @@
+{
+  "id": "frames-to-hard-stack",
+  "title": "Finite frames project to a hard stack",
+  "origin": "atlas",
+  "kind": "Simulation",
+  "setups": [
+    "frames",
+    "hard-stack"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "endpoints": {
+    "source": "frames",
+    "target": "hard-stack"
+  },
+  "claim": "Dyer et al. §2.2 motivates the persistent stack. Collapse each live hidden/cell pair to one symbol. Unreachable nodes and addresses cannot be inspected.",
+  "correspondence": "The observer sees a finite controller and the current frame. The update table is unrestricted. A single stack is modeled here, with no access to earlier versions.",
+  "module": "Research.LanguageFamilies.PairCertificate",
+  "declaration": "NNExpressivity.Families.frames_to_hard",
+  "contract": "lf_frames_to_hard",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

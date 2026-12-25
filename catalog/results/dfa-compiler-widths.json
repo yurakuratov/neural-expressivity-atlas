@@ -1,0 +1,29 @@
+{
+  "id": "dfa-compiler-widths",
+  "title": "Sufficient hidden widths for exact DFA simulation",
+  "origin": "atlas",
+  "kind": "Construction",
+  "setups": [
+    "fo-relu",
+    "fo-sigmoid",
+    "fo-tanh",
+    "fo-gru",
+    "fo-lstm"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Given a q-state DFA over s letters, widths qs + 1 for ReLU, 2(qs + 1) for sigmoid, tanh and LSTM, and q(s + 1) for GRU suffice for all lengths, including zero.",
+  "correspondence": "Weights and initial vectors depend on the automaton. GRU applies reset before the candidate matrix. LSTM width counts cells, each with a separate exposed coordinate. The bounds give existence, with no minimality or trainability claim.",
+  "module": "Research.LanguageFamilies.Widths",
+  "declaration": "NNExpressivity.Families.dfa_widths",
+  "contract": "lf_dfa_widths",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

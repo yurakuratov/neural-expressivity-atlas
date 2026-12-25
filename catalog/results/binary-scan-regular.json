@@ -1,0 +1,25 @@
+{
+  "id": "binary-scan-regular",
+  "title": "Binary table scans fall strictly below REG",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "mamba-bit"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "With binary cells and binary buffer entries, the eventual period on every repeated nonempty block divides two at any fixed width. This excludes a regular language of period three.",
+  "correspondence": "Only the dependency pattern follows Mamba Algorithm 2. Local tables are arbitrary. The strict bound is specific to binary storage. If the finite alphabet may depend on the language, one cell can store a DFA state, and every such scan is finite-state (ScanCompare.lean, finite_storage_iff).",
+  "module": "Research.LanguageFamilies.ScanCompare",
+  "declaration": "NNExpressivity.Families.scan_lt_regular",
+  "contract": "lf_scan_lt_regular",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

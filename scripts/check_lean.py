@@ -5,6 +5,7 @@ import subprocess
 import os
 import tempfile
 from pathlib import Path
+from families import lean_probes
 from registry import ROOT, RECEIPT, expected_contract, load, verification_digest
 
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -26,7 +27,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         file = Path(tmp) / 'Audit.lean'
         checks = (ROOT/'scripts/audit_theorems.lean').read_text()
-        probes = []
+        probes = list(lean_probes(registry))
         for r in results:
             name = r['declaration']
             if r.get('contract'):

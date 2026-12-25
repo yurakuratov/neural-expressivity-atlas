@@ -13,6 +13,29 @@ const types = {
   ".json": "application/json",
   ".svg": "image/svg+xml",
 };
+async function checkFamilies(page, base) {
+  await page.goto(base + "families.html#mamba-bit/gated-rounded");
+  const table = page.locator("#lf-table");
+  assert.equal(await table.locator("td button").count(), 121);
+  assert.equal(await table.locator('td button[aria-pressed=true]').innerText(), "∥");
+  assert.equal(await page.locator("#lf-detail .lf-no").count(), 2);
+  await page.locator("#lf-swap").click();
+  await page.waitForURL(/#gated-rounded\/mamba-bit$/);
+  await table.locator('td[data-row="gated-rounded"][data-col="mamba-bit"] button[aria-pressed=true]').waitFor();
+  await page.locator('[data-view="classes"]').click();
+  await page.waitForURL(/#nd-path\/fb-ta$/);
+  await table.locator('td[data-row="nd-path"][data-col="fb-ta"] button[aria-pressed=true]').waitFor();
+  assert.equal(await table.locator("td button").count(), 88);
+  assert.equal(await page.locator("#lf-detail .lf-open").count(), 1);
+  assert.equal(await page.locator("#lf-detail .lf-no").count(), 1);
+  await table.locator('td[data-row="nd-path"][data-col="cfl"] button').click();
+  await page.waitForURL(/#nd-path\/cfl$/);
+  await table.locator('td[data-row="nd-path"][data-col="cfl"] button[aria-pressed=true]').waitFor();
+  assert.equal(await page.locator("#lf-detail .lf-yes").count(), 2);
+  await page.locator('#lf-detail a[href="result-path-context-free.html"]').first().click();
+  assert.match(await page.locator("main").innerText(), /path_eq_context_free/);
+}
+
 async function checkTrackingConfigurator(page, base) {
   await page.goto(base + "task-prefix-product-a4z5.html");
   await page.getByRole("link", { name: "Configure transformer", exact: true }).click();
@@ -548,6 +571,7 @@ async function main() {
       assert((await page.locator("main").innerText()).includes(label));
     }
     await checkTrackingConfigurator(page,base);
+    await checkFamilies(page,base);
     await checkResultExplorer(page,base);
     await checkArchitectureField(page,base);
     await checkCanonicalMasks(page,base);

@@ -1,0 +1,110 @@
+<p><a href="families.html">Language families</a></p>
+<h1>Reference arguments</h1>
+<p class="lead">Both axes use one alphabet (Lean <code>Char</code>). Choose a recognizer
+once for a language. Its width and weights stay fixed across all input lengths.
+The empty word is included in every comparison's domain.</p>
+<p>The model pairs have a <a href="result-family-pair-inclusion.html">Lean contract</a>.
+The <a href="result-dfa-compiler-widths.html">DFA compilers</a> also bound the required width.
+The arguments below explain the class axis. Each direction in the matrix lists
+its own evidence. A blank direction in the proof record carries no conclusion.</p>
+
+<h2 id="binary-tables">What the binary scans can do</h2>
+<p>B1 and B2 retain the wiring of Mamba and Mamba-2 respectively, with arbitrary local tables.
+A table can negate a bit on every letter. A positive affine update followed by nearest
+rounding to two distinct values cannot reverse their order. After the input window
+fills on a repeated letter, each non-flipping bit map is constant or the identity.
+This rules out the odd-length witness for that numerical specialization.</p>
+<p>The comparison with rounded gated delta memory concerns these tables.
+For results on parity under numerical assumptions, see
+<a href="https://arxiv.org/pdf/2411.12537v5#page=5">Grazzi et al., Theorem 1</a> and
+<a href="https://arxiv.org/pdf/2405.17394v1#page=5">Sarrof et al., Theorem 2</a>
+(the atlas entry for nonnegative diagonal transitions at fixed fractional precision).</p>
+<p>Binary storage also matters. With any fixed number of binary cells the eventual
+period on a repeated block divides two. If the finite alphabet can instead be chosen
+for each language, one cell can store the entire DFA state. Every such scan has
+finite memory, so the union equals REG.</p>
+<h2 id="grammar">An accepting path and a context-free grammar</h2>
+<p><a href="result-path-context-free.html">Both directions are formalized in Lean</a> over every finite alphabet.
+A variable can generate a segment that removes one stack symbol for the first
+time, with prescribed entry and exit states. A second kind can generate an
+accepting continuation that never removes the current top. For a push, either
+the new symbol survives to acceptance or a removal segment precedes the
+rest of the computation. There are finitely many variables and productions.</p>
+<p>Conversely, put the nonempty part of a grammar in terminal-first form with
+at most two pending variables per production. Keep the first variable in
+the control and the others on the stack. A rule leaves zero, one or two
+variables, requiring one pop, stay or push. Use a separate initial choice
+for ε. This argument uses existential acceptance. The
+<a href="https://arxiv.org/abs/2210.01343">weighted neural readout</a> has different capabilities.</p>
+
+<h2 id="determinism">One command per symbol and silent moves</h2>
+<p>A deterministic pushdown automaton (DPDA) simulates a hard stack with a
+bottom marker. Conversely, consider words aⁱ bʲ x cⁱ $ and aⁱ bʲ y cʲ $
+for i, j ≥ 0. A DPDA stores the two blocks separately. On x it silently
+discards the b block before matching the a block. On y it matches the
+b block. The final marker tests that the chosen block is exhausted.</p>
+<p>On a fixed aⁱ prefix, the y queries distinguish all b counts, forcing
+stack height to tend to infinity. For each i choose a suffix minimum on
+this b run. Two distinct i have the same control and top there. Further
+b symbols build an arbitrarily deep common top segment because neither
+run can pop below that minimum. A fixed x query cannot reach the difference.
+This is the restricted-input argument in the
+<a href="result-path-hard-stack.html">stack separation</a>. Only the two
+ordered-block query families are needed for the contradiction.</p>
+
+<h2 id="ambiguity">DCFL is strictly inside CFL</h2>
+<p>Every deterministic pushdown language has an unambiguous grammar.
+The union of {aⁱ bʲ cᵏ | i = j} and {aⁱ bʲ cᵏ | j = k} for positive
+counts is context-free and inherently ambiguous. See Hopcroft, Motwani
+and Ullman, <cite>Introduction to Automata Theory, Languages, and Computation</cite>,
+3rd ed., §§5.4 and 6.4.</p>
+
+<h2 id="trellis">Ordinary trellises</h2>
+<p>On nonempty words, one cell stores the DFA state after its interval
+and the interval's last letter. The left child's state and the right child's
+last letter suffice to update both fields. Choose the decision on ε separately.</p>
+<p>The linear conjunctive grammar below recognizes {aⁿ bⁿ cⁿ | n ≥ 1}.</p>
+<pre>S → A &amp; B
+A → A c | C      C → a C b | a b
+B → a B | D      D → b D c | b c</pre>
+<p>This language is outside CFL by the pumping lemma. The grammar gives
+a trellis by <a href="https://www.numdam.org/item/ITA_2015__49_2_153_0.pdf#page=9">Barash
+and Okhotin (2015), Theorem 4.1</a>.</p>
+
+<h2 id="selector">A hard stack language outside TA</h2>
+<p>In c<sup>i</sup>(ba<sup>n₁</sup>)(ba<sup>n₂</sup>)…(ba<sup>nₖ</sup>)bd<sup>j</sup>, select the i-th block and ask
+whether its length equals j. Here i and j are positive, i ≤ k and the
+block lengths are nonnegative. A stack counts the c symbols, pops once
+per block opener, then stores the selected a symbols. It skips subsequent
+blocks and matches the final d symbols. A finite control checks the syntax.</p>
+<p>For k blocks of lengths in {1,…,k}, each list gives a different k × k
+answer table. Fix the middle word w. The 2k trellis states on cⁱw and wdʲ
+determine all answers by the adjacent-child rule. With r cell states this
+allows at most r²ᵏ tables, fewer than kᵏ when k &gt; r². This is the
+block-selector argument of <a href="https://doi.org/10.1016/j.tcs.2016.01.007">Okhotin (2016)</a> with one-based queries.</p>
+
+<h2 id="feedback">Feedback trellises</h2>
+<p>Use <a href="https://www.numdam.org/item/ITA_2015__49_2_153_0.pdf#page=10">Barash and
+Okhotin (2015), Definition 4.2</a>, with a separate empty-word bit.
+Ignoring prefix feedback recovers an ordinary trellis.</p>
+<p>To simulate a hard stack, allocate one diagonal slot per input symbol.
+The previous apex gives the controller state and visible top, so the new
+leaf knows the command and new state. A push creates a live slot. A stay
+or pop creates an empty one. Propagate a pending pop toward older slots,
+deleting just the first live one. Each cell stores the first surviving
+symbol encountered from the newest end, and passes along the new controller
+state. By induction the live slots are precisely the stack, and the apex
+reports its top. A pop that reaches the boundary without a match is discarded.</p>
+<p>These arguments leave <strong>CFL ⊆ FB-TA</strong> unresolved here.
+The reverse inclusion fails because ordinary trellises already recognize
+the three-equal-block language.</p>
+
+<h2 id="hierarchy">Larger classes</h2>
+<p>A context-free grammar in Chomsky normal form needs at most n pending
+symbols for a successful leftmost derivation of length-n output. This
+gives a linear-space recognizer. An LBA can mark off equal numbers of a,
+b and c symbols, so the inclusion is strict. A linear bounded automaton
+has a finite configuration graph per input, hence decidable reachability.
+Every decider is also a recognizer. These last two inclusions alone
+suffice for the REC and RE columns.</p>
+<p><a href="families.html#nd-path/fb-ta">Inspect the two directions for the path model and FB-TA</a></p>

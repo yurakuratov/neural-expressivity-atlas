@@ -1,0 +1,21 @@
+{
+  "id": "mamba2-bit",
+  "title": "Binary local scan (Mamba-2-style wiring)",
+  "family": "Recurrent",
+  "paper": "mamba-2",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Binary local scan (Mamba-2-style wiring)",
+    "update": "Arbitrary local table with one shared decay index per head. It may negate a bit, unlike a positive affine update with nearest rounding.",
+    "data": "One bit per hidden and buffer entry. Allowing a language-dependent finite alphabet gives all of REG.",
+    "read": "Arbitrary classifier of current letter, convolution and updated cells",
+    "dependence": "One fixed recognizer per language at every length",
+    "depth": "1",
+    "width": "Fixed for the language",
+    "window": "Fixed causal convolution buffer"
+  }
+}

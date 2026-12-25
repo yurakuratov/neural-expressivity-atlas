@@ -1,0 +1,18 @@
+{
+  "id": "hard-stack",
+  "title": "Stack-RNN · hard actions",
+  "family": "Recurrent",
+  "paper": "stack-rnn",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Stack-RNN · hard actions",
+    "update": "Deterministic hard push, pop or stay",
+    "data": "Finite control and stack alphabet, unbounded height",
+    "read": "Final state and top",
+    "dependence": "One fixed recognizer per language at every length"
+  }
+}

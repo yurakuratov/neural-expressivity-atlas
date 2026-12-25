@@ -1,0 +1,26 @@
+{
+  "id": "scan-gated-separation",
+  "title": "Binary table scans and rounded gated delta memory are incomparable",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "mamba-bit",
+    "gated-rounded"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "An unrestricted binary table can flip its bit on every letter and recognize odd length. Nearest-grid gated delta memory can realize a period-three rotation on a repeated block, impossible for a binary local scan.",
+  "correspondence": "This separates two restricted interfaces. The flip is unavailable to positive affine updates with nearest rounding (ScanCompare.lean, numeric_no_flip and no_flip_stable). It gives no parity result for standard Mamba. Compare Grazzi et al. (2411.12537v5, Thm. 1) and the atlas parity entry for Sarrof et al. (2405.17394v1, Thm. 2). The converse witness uses retention 99/100.",
+  "module": "Research.LanguageFamilies.ScanCompare",
+  "declaration": "NNExpressivity.Families.scan_gated_incomparable",
+  "contract": "lf_scan_gated_incomparable",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}
