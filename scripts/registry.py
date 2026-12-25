@@ -109,7 +109,8 @@ def verification_digest():
     digest = hashlib.sha256()
     files = [*ROOT.glob('lean/**/*.lean'), *ROOT.glob('catalog/**/*.json'),
              ROOT/'lean-toolchain', ROOT/'lakefile.toml', ROOT/'lake-manifest.json',
-             ROOT/'scripts/check_lean.py', ROOT/'scripts/audit_theorems.lean', ROOT/'scripts/registry.py']
+             ROOT/'scripts/check_lean.py', ROOT/'scripts/audit_theorems.lean', ROOT/'scripts/registry.py',
+             ROOT/'scripts/families.py']
     for path in sorted(files):
         digest.update(str(path.relative_to(ROOT)).encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())

@@ -11,6 +11,7 @@ from pathlib import Path
 from string import Template
 from urllib.parse import quote, urlencode
 from fetch_sources import prepare
+from families import build as language_families
 from registry import ROOT, load, location, verification_receipt
 
 REPO = 'https://github.com/yurakuratov/neural-expressivity-atlas'
@@ -334,6 +335,7 @@ def build(out, revision, require_verification=False):
     def result_link(id):
         return link('result-'+id+'.html',results[id]['title'])
     collections = grid([
+        tile('families.html','Language families','Compare recognition power across models and the Chomsky hierarchy.'),
         tile(LEGACY+'architectures.html','Architecture bounds','Browse constructions and exclusions by task, resources, and output.'),
         tile(LEGACY+'papers.html','Paper audits','Inspect theorem statements, counterexamples, and repairs.'),
         tile('docs/proof-map/index.html','Proof dependencies','Trace how paper theorems are used in later constructions.'),
@@ -358,6 +360,11 @@ def build(out, revision, require_verification=False):
         page('task-'+id+'.html',t['title'],body+'<h2>Compare task contracts</h2>'+cards([x for x in tasks.values() if x['id']!=id],'task-',lambda r:r['output']))
     config = Template((ROOT/'site/configure.html').read_text())
     page('configure.html', 'Explore architecture setups', config.substitute(panels=tracking_panels(results, setups, public)))
+    family_data = language_families(db, verified)
+    family_page = Template((ROOT/'site/families.html').read_text())
+    page('families.html', 'Language families', family_page.substitute(
+        data=json.dumps(family_data, ensure_ascii=False).replace('<', r'\u003c')))
+    page('family-notes.html', 'Reference arguments', (ROOT/'site/family-notes.html').read_text())
     page('compare.html', 'Compare architectures', (ROOT/'site/compare.html').read_text())
     page('results.html','Results','<h1>Results</h1>'+result_cards(results.values())+'<h2>Explore the wider collection</h2>'+link(LEGACY+'papers.html','Published papers and audits')+' · '+link(LEGACY+'index.html','Literature, derived bounds, and gaps'))
     for id,r in results.items():
@@ -429,6 +436,8 @@ def build(out, revision, require_verification=False):
                 *r['setups'],*r['authors'],papers.get(r.get('paper'),{}).get('title',''),
                 'Paper '+r['paper'] if r.get('paper') else '',r.get('locator','')])))
     search += [dict(title=t['title'],url='task-'+t['id']+'.html',kind='Task') for t in tasks.values()]
+    search.append(dict(title='Language families', url='families.html', kind='Comparison',
+                       keywords='inclusion regular context-free Chomsky trellis stack'))
     search += [dict(title=v['title'],url='compare.html?left='+key,kind=v['family']) for key,v in variants.items()]
     for p in papers.values():
         id=p['id']
@@ -465,7 +474,7 @@ def build(out, revision, require_verification=False):
     copy_legacy(out,papers,revision)
     (out/LEGACY/'registered-claims.js').write_text(public_js)
     shutil.copytree(ROOT/'site/brand',out/'brand')
-    for name in ('atlas.css','atlas.js','configure.js'): shutil.copyfile(ROOT/'site'/name,out/name)
+    for name in ('atlas.css','atlas.js','configure.js','families.css','families.js'): shutil.copyfile(ROOT/'site'/name,out/name)
 
 
 def copy_legacy(out,papers,revision):

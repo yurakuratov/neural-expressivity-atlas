@@ -1,0 +1,30 @@
+{
+  "id": "hard-stack-to-frames",
+  "title": "A hard stack fits in finite frames",
+  "origin": "atlas",
+  "kind": "Simulation",
+  "setups": [
+    "hard-stack",
+    "frames"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "endpoints": {
+    "source": "hard-stack",
+    "target": "frames"
+  },
+  "claim": "Encode each pushed symbol by a distinct hidden value. Pop restores the parent.",
+  "correspondence": "The observer sees a finite controller and the current frame. The update table is unrestricted. A single stack is modeled here, with no access to earlier versions.",
+  "module": "Research.LanguageFamilies.PairCertificate",
+  "declaration": "NNExpressivity.Families.hard_to_frames",
+  "contract": "lf_hard_to_frames",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

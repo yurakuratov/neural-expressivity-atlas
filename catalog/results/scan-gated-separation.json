@@ -1,0 +1,26 @@
+{
+  "id": "scan-gated-separation",
+  "title": "Binary scans and rounded gated delta memory are incomparable",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "mamba-bit",
+    "gated-rounded"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "A binary cell can toggle forever on a single letter. A nearest-grid gated memory can rotate bits with period three on a fixed repeated block.",
+  "correspondence": "The two witnesses use different transitions. Scan cells update independently after a bounded buffer warmup. The gated construction copies bits between coordinates with retention 99/100.",
+  "module": "Research.LanguageFamilies.ScanCompare",
+  "declaration": "NNExpressivity.Families.scan_gated_incomparable",
+  "contract": "lf_scan_gated_incomparable",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

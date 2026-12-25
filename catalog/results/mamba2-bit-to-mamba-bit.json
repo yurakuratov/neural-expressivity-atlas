@@ -1,0 +1,30 @@
+{
+  "id": "mamba2-bit-to-mamba-bit",
+  "title": "A shared-decay binary scan fits the diagonal interface",
+  "origin": "atlas",
+  "kind": "Simulation",
+  "setups": [
+    "mamba2-bit",
+    "mamba-bit"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "endpoints": {
+    "source": "mamba2-bit",
+    "target": "mamba-bit"
+  },
+  "claim": "The Mamba-2 SSD constraint motivates shared decay. Repack the buffer and hidden coordinates. Intermediate values can encode a local Boolean transition.",
+  "correspondence": "These are one-layer local tables with arbitrary projections and classification. Numerical Mamba parameterizations need a separate realization argument.",
+  "module": "Research.LanguageFamilies.PairCertificate",
+  "declaration": "NNExpressivity.Families.two_to_mamba",
+  "contract": "lf_two_to_mamba",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

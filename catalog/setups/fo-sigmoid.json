@@ -1,0 +1,22 @@
+{
+  "id": "fo-sigmoid",
+  "title": "Elman sigmoid · finite orbit",
+  "family": "Recurrent",
+  "paper": "05",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Elman sigmoid · finite orbit",
+    "update": "Dense affine maps, one-hot input, sigmoid",
+    "data": "Exact real arithmetic, arbitrary fixed initial vectors",
+    "read": "Affine threshold on the hidden vector",
+    "dependence": "One fixed recognizer per language at every length",
+    "depth": "1",
+    "width": "Fixed for the language",
+    "activation": "sigmoid",
+    "reachable": "Finite set of complete hidden vectors"
+  }
+}

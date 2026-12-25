@@ -1,0 +1,29 @@
+{
+  "id": "orbit-regular",
+  "title": "Five finite-orbit recurrent families equal REG",
+  "origin": "atlas",
+  "kind": "Construction",
+  "setups": [
+    "fo-relu",
+    "fo-sigmoid",
+    "fo-tanh",
+    "fo-gru",
+    "fo-lstm"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Over every finite alphabet, each family recognizes exactly the regular languages.",
+  "correspondence": "One-hot letters, specified initial vectors, exact real operations, affine threshold at the end. Finitely many reachable full states are required for the upper bound. This includes both LSTM vectors. Fixed width alone does not imply a finite orbit. The saturation limit of paper 05 is a different regime.",
+  "module": "Research.LanguageFamilies.Recurrent",
+  "declaration": "NNExpressivity.Families.recurrent_classes",
+  "contract": "lf_recurrent_classes",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

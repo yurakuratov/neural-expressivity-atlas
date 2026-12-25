@@ -1,0 +1,25 @@
+{
+  "id": "binary-scan-regular",
+  "title": "Binary local scans fall strictly below REG",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "mamba-bit"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Every binary scan has finite memory. On any repeated nonempty block, its eventual period divides two, regardless of width.",
+  "correspondence": "One layer, binary hidden cells and convolution buffer, arbitrary intermediate types. Mamba Algorithm 2 motivates the dependency pattern. The rotating memory supplies a regular counterexample.",
+  "module": "Research.LanguageFamilies.ScanCompare",
+  "declaration": "NNExpressivity.Families.scan_lt_regular",
+  "contract": "lf_scan_lt_regular",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

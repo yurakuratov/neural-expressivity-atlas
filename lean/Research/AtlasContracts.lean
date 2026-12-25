@@ -1,3 +1,6 @@
+import Research.LanguageFamilies.PathGrammar
+import Research.LanguageFamilies.PairCertificate
+import Research.LanguageFamilies.Widths
 import NNExpressivity
 import Papers.«13-2106.16213v3-SaturatedTransformers».lean.DyadicQuadraticClock
 
@@ -93,3 +96,64 @@ def dyadicObstruction : Prop :=
     ∃ M : Recognizer, M.Certified ∧ {w | M.eval w = true} ∉ DTIME encBits (fun n => n^2)
 
 end Saturated.DyadicClock
+
+/-! Public acceptance interfaces for the language family explorer. -/
+namespace NNExpressivity.Families.Contracts
+
+def lf_recurrent_classes : Prop :=
+  ∀ {A : Type} [Fintype A],
+    {L : Language A | RNNFinite relu L} = Regular A ∧
+    {L : Language A | RNNFinite sigmoid L} = Regular A ∧
+    {L : Language A | RNNFinite Real.tanh L} = Regular A ∧
+    {L : Language A | GRUFinite L} = Regular A ∧
+    {L : Language A | DenseLSTMFinite L} = Regular A
+
+def lf_dfa_widths : Prop :=
+  ∀ {A Q : Type} [Fintype A] [Fintype Q] (D : DFA A Q),
+    let q := Fintype.card Q
+    let s := Fintype.card A
+    (∃ (J : Type) (_ : Fintype J) (R : RNN A J), Fintype.card J = q*s+1 ∧
+        (R.machine relu).accepts = D.accepts ∧ FiniteOrbit (R.machine relu)) ∧
+    (∀ φ ∈ ({sigmoid, Real.tanh} : Set (ℝ → ℝ)),
+        ∃ (J : Type) (_ : Fintype J) (R : RNN A J), Fintype.card J = 2*(q*s+1) ∧
+          (R.machine φ).accepts = D.accepts ∧ FiniteOrbit (R.machine φ)) ∧
+    (∃ (J : Type) (_ : Fintype J) (G : GRU A J), Fintype.card J = q*(s+1) ∧
+        G.machine.accepts = D.accepts ∧ FiniteOrbit G.machine) ∧
+    (∃ (J : Type) (_ : Fintype J) (M : LSTM A J), Fintype.card J = 2*(q*s+1) ∧
+        M.machine.accepts = D.accepts ∧ FiniteOrbit M.machine)
+
+def lf_regular_lt_stack : Prop :=
+  Regular Char ⊂ Stack Char
+
+def lf_stack_lt_path : Prop :=
+  Stack Char ⊂ Path Char
+
+def lf_scan_lt_regular : Prop :=
+  Mamba1 Bool ⊂ Regular Char
+
+def lf_gated_lt_regular : Prop :=
+  NumericDelta.Gated ⊂ Regular Char
+
+def lf_scan_gated_incomparable : Prop :=
+  (¬ Mamba1 Bool ⊆ NumericDelta.Gated) ∧ (¬ NumericDelta.Gated ⊆ Mamba1 Bool)
+
+def lf_hard_to_frames : Prop :=
+  Stack Char ⊆ Persistent Char
+
+def lf_frames_to_hard : Prop :=
+  Persistent Char ⊆ Stack Char
+
+def lf_mamba_to_two : Prop :=
+  Mamba1 Bool ⊆ Mamba2 Bool
+
+def lf_two_to_mamba : Prop :=
+  Mamba2 Bool ⊆ Mamba1 Bool
+
+def lf_pair_inclusion : Prop :=
+  ∀ a b : Setup, a.languages ⊆ b.languages ↔
+    Profile.included a.profile b.profile = true
+
+def lf_path_eq_context_free : Prop :=
+  ∀ (A : Type) [Fintype A], Path A = {L : Language A | L.IsContextFree}
+
+end NNExpressivity.Families.Contracts

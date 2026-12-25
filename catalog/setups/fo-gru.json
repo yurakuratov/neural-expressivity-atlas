@@ -1,0 +1,22 @@
+{
+  "id": "fo-gru",
+  "title": "GRU · finite orbit",
+  "family": "Recurrent",
+  "paper": "05",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "GRU · finite orbit",
+    "update": "Dense affine maps, one-hot input, sigmoid gates, tanh, reset before the candidate matrix",
+    "data": "Exact real arithmetic, arbitrary fixed initial vectors",
+    "read": "Affine threshold on the hidden vector",
+    "dependence": "One fixed recognizer per language at every length",
+    "depth": "1",
+    "width": "Fixed for the language",
+    "activation": "sigmoid gates, tanh, reset before the candidate matrix",
+    "reachable": "Finite set of complete hidden vectors"
+  }
+}

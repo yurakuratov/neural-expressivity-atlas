@@ -80,5 +80,175 @@
       "prefix-product-a4z5"
     ],
     "parameters": "tracking"
+  },
+  "lf_recurrent_classes": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_recurrent_classes",
+    "kind": "Construction",
+    "setups": [
+      "fo-relu",
+      "fo-sigmoid",
+      "fo-tanh",
+      "fo-gru",
+      "fo-lstm"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_dfa_widths": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_dfa_widths",
+    "kind": "Construction",
+    "setups": [
+      "fo-relu",
+      "fo-sigmoid",
+      "fo-tanh",
+      "fo-gru",
+      "fo-lstm"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_regular_lt_stack": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_regular_lt_stack",
+    "kind": "Separation",
+    "setups": [
+      "hard-stack"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_stack_lt_path": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_stack_lt_path",
+    "kind": "Separation",
+    "setups": [
+      "hard-stack",
+      "nd-path"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_scan_lt_regular": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_scan_lt_regular",
+    "kind": "Separation",
+    "setups": [
+      "mamba-bit"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_gated_lt_regular": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_gated_lt_regular",
+    "kind": "Separation",
+    "setups": [
+      "gated-rounded"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_scan_gated_incomparable": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_scan_gated_incomparable",
+    "kind": "Separation",
+    "setups": [
+      "mamba-bit",
+      "gated-rounded"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_hard_to_frames": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_hard_to_frames",
+    "kind": "Simulation",
+    "setups": [
+      "hard-stack",
+      "frames"
+    ],
+    "tasks": [
+      "language-families"
+    ],
+    "endpoints": {
+      "source": "hard-stack",
+      "target": "frames"
+    }
+  },
+  "lf_frames_to_hard": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_frames_to_hard",
+    "kind": "Simulation",
+    "setups": [
+      "frames",
+      "hard-stack"
+    ],
+    "tasks": [
+      "language-families"
+    ],
+    "endpoints": {
+      "source": "frames",
+      "target": "hard-stack"
+    }
+  },
+  "lf_mamba_to_two": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_mamba_to_two",
+    "kind": "Simulation",
+    "setups": [
+      "mamba-bit",
+      "mamba2-bit"
+    ],
+    "tasks": [
+      "language-families"
+    ],
+    "endpoints": {
+      "source": "mamba-bit",
+      "target": "mamba2-bit"
+    }
+  },
+  "lf_two_to_mamba": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_two_to_mamba",
+    "kind": "Simulation",
+    "setups": [
+      "mamba2-bit",
+      "mamba-bit"
+    ],
+    "tasks": [
+      "language-families"
+    ],
+    "endpoints": {
+      "source": "mamba2-bit",
+      "target": "mamba-bit"
+    }
+  },
+  "lf_pair_inclusion": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_pair_inclusion",
+    "kind": "Construction",
+    "setups": [
+      "fo-relu",
+      "fo-sigmoid",
+      "fo-tanh",
+      "fo-gru",
+      "fo-lstm",
+      "hard-stack",
+      "frames",
+      "nd-path",
+      "mamba-bit",
+      "mamba2-bit",
+      "gated-rounded"
+    ],
+    "tasks": [
+      "language-families"
+    ]
+  },
+  "lf_path_eq_context_free": {
+    "proposition": "NNExpressivity.Families.Contracts.lf_path_eq_context_free",
+    "kind": "Construction",
+    "setups": [
+      "nd-path"
+    ],
+    "tasks": [
+      "language-families"
+    ]
   }
 }

@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from registry import ROOT, location, expected_contract, verification_receipt, load
 from build_site import build, lean_code_lines
+from families import closure, build as build_families
 
 sys.path.insert(0, str(ROOT / 'docs/expressivity'))
 from build_papers import audit_record
@@ -15,6 +16,26 @@ from build_catalog import bundle
 
 
 class RejectionTests(unittest.TestCase):
+    def test_inclusion_directions(self):
+        facts = [('a', '⊆', 'x', 'p'), ('a', '⊈', 'b', 'q'), ('y', '⊆', 'b', 'r')]
+        graph = closure('abxy', facts)
+        self.assertIs(graph['x', 'y']['value'], False)
+        self.assertIsNone(graph['y', 'x']['value'])
+        self.assertIsNone(graph['b', 'a']['value'])
+        with self.assertRaisesRegex(ValueError, 'Conflicting inclusion'):
+            closure('abxy', facts + [('x', '⊆', 'y', 's')])
+
+    def test_language_matrix(self):
+        data = build_families(load(), {})
+        cells = data['cells']
+        self.assertIsNone(cells['nd-path']['fb-ta']['forward']['value'])
+        self.assertIs(cells['nd-path']['fb-ta']['reverse']['value'], False)
+        self.assertEqual(cells['hard-stack']['dcfl']['mark'], '⊊')
+        self.assertEqual(cells['nd-path']['cfl']['mark'], '=')
+        self.assertEqual(cells['mamba2-bit']['gated-rounded']['mark'], '∥')
+        for proof in data['sources'].values():
+            self.assertNotEqual(proof['label'], 'Lean checked')
+
     def test_lean_source_line_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)/'Counter.lean'

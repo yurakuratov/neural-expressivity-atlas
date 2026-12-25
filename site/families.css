@@ -1,0 +1,76 @@
+#families {
+  --amber: #945218;
+  --lavender: #55448e;
+  --line: #eef2ec;
+  --equal: #dde9df;
+  --head: 11.5rem;
+  font-family: "Source Sans 3", "Helvetica Neue", Arial, "STIX Two Math", "Cambria Math", sans-serif;
+}
+#families :is(h1, h2, h3) { font-family: inherit; font-weight: 600; letter-spacing: -.01em; }
+#families h1 { font-size: 2.1rem; margin: 0; }
+#families h2 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 .6rem; }
+#families h3 { font-size: 1rem; line-height: 1.4; margin: 0; }
+#families p { line-height: 1.45; }
+#families button { color: var(--ink); background: none; border: 1px solid #98a8a0; cursor: pointer; }
+#families :is(button, summary):focus-visible { outline: 3px solid #b96b26; outline-offset: 1px; }
+
+.lf-head, .lf-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; }
+#families .lf-intro { max-width: 82ch; margin: .5rem 0 1.2rem; color: var(--muted); }
+.lf-views { display: flex; }
+#families .lf-views button { padding: .35rem .75rem; }
+#families .lf-views button + button { border-left: 0; }
+#families .lf-views [aria-pressed="true"] { color: #fff; background: var(--green); border-color: var(--green); }
+#lf-legend { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted); }
+#lf-legend b { margin-right: .3rem; font-size: 1.05rem; color: var(--ink); }
+#lf-notice { margin: .6rem 0; color: var(--amber); }
+#lf-notice:empty { margin: 0; }
+
+.lf-work { display: grid; grid-template-columns: minmax(0, auto) minmax(19rem, 1fr); gap: 2rem; align-items: start; margin-top: .9rem; }
+.lf-scroll { overflow-x: auto; scroll-padding-left: var(--head); }
+#lf-table { width: max-content; margin: 0; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+#lf-table :is(th, td) { padding: 0; border-bottom: 1px solid var(--rule); background: var(--paper); overflow-wrap: normal; }
+#lf-table thead th { width: 2.9rem; min-width: 2.9rem; padding: .3rem .1rem; font-size: .75rem; text-align: center; vertical-align: bottom; }
+#lf-table tr > :first-child {
+  position: sticky; left: 0; z-index: 1;
+  width: var(--head); min-width: var(--head); max-width: var(--head);
+  padding: .3rem .5rem .3rem 0; border-right: 1px solid var(--rule);
+  font-size: .9rem; line-height: 1.2; text-align: left; vertical-align: middle;
+}
+#lf-table th small { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+#lf-table .lf-on { background: var(--line); }
+#lf-table .lf-eq { background: var(--equal); }
+#lf-table .lf-eq.lf-on { background: #cbddcf; }
+#lf-table td { height: 2.5rem; vertical-align: middle; }
+#lf-table td button { display: block; width: 100%; height: 2.5rem; padding: 0; border: 0; font-size: 1.15rem; }
+#lf-table td button:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+#lf-table td button:focus-visible { outline-offset: -3px; }
+#families [data-mark="⊊"] { color: var(--green); }
+#families :is([data-mark="⊋"], [data-mark="⊉"]) { color: var(--amber); }
+#families [data-mark="∥"] { color: var(--lavender); }
+#families #lf-table td [aria-pressed="true"] { color: #fff; background: var(--ink); }
+
+.lf-inspector { min-width: 0; overflow-wrap: anywhere; }
+.lf-inspector h2 span { white-space: nowrap; }
+#lf-swap { padding: .2rem .55rem; font-size: .88rem; }
+.lf-scope { margin: .9rem 0; font-size: .92rem; }
+.lf-scope dt { font-weight: 600; }
+.lf-scope dd { margin: 0 0 .6rem; line-height: 1.4; color: var(--muted); }
+.lf-scope dd a { display: block; width: fit-content; }
+.lf-direction { padding: .8rem 0; border-top: 1px solid var(--rule); }
+#families .lf-direction p { margin: .25rem 0; font-size: .92rem; }
+.lf-yes { color: var(--green); }
+.lf-no { color: var(--amber); }
+.lf-open { color: var(--lavender); }
+.lf-direction ol { margin: .5rem 0 0; padding-left: 1.3rem; font-size: .92rem; }
+.lf-direction li { margin-bottom: .55rem; line-height: 1.4; }
+.lf-direction li > a { display: block; width: fit-content; }
+.lf-label { font-size: .82rem; color: var(--muted); }
+.lf-direction summary { width: fit-content; font-size: .85rem; cursor: pointer; }
+
+@media (max-width: 960px) {
+  .lf-work { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+}
+@media (max-width: 600px) {
+  #families { --head: 8rem; }
+  #families h1 { font-size: 1.75rem; }
+}

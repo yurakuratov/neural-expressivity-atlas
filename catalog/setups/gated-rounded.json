@@ -1,0 +1,21 @@
+{
+  "id": "gated-rounded",
+  "title": "Gated DeltaNet · nearest grid",
+  "family": "Recurrent",
+  "paper": "gated-deltanet",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Gated DeltaNet · nearest grid",
+    "update": "S ← αS(I − βkkᵀ) + βvkᵀ",
+    "data": "Exact real step, finite stored grid",
+    "read": "Final finite controller and memory",
+    "dependence": "One fixed recognizer per language at every length",
+    "round": "Nearest stored value with deterministic tie breaking",
+    "window": "Finite causal window",
+    "width": "Fixed for the language"
+  }
+}

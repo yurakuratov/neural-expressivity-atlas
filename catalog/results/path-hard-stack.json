@@ -1,0 +1,26 @@
+{
+  "id": "path-hard-stack",
+  "title": "Existential stack paths strictly extend a hard stack",
+  "origin": "atlas",
+  "kind": "Separation",
+  "setups": [
+    "hard-stack",
+    "nd-path"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Two initial branches can count different symbols before a suffix selects which count to test. No deterministic one-command stack can answer both queries.",
+  "correspondence": "DuSell and Chiang motivate nondeterministic stack updates. We test acceptance on a single path, without weights or joint inspection. Every step consumes a symbol.",
+  "module": "Research.LanguageFamilies.StackPath",
+  "declaration": "NNExpressivity.Families.stack_lt_path",
+  "contract": "lf_stack_lt_path",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

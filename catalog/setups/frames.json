@@ -1,0 +1,18 @@
+{
+  "id": "frames",
+  "title": "Stack-LSTM · finite frames",
+  "family": "Recurrent",
+  "paper": "stack-lstm",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Stack-LSTM · finite frames",
+    "update": "One hard action per letter, arbitrary finite frame map",
+    "data": "Finite policy, hidden and cell alphabets, unbounded height",
+    "read": "Policy state and visible hidden value",
+    "dependence": "One fixed recognizer per language at every length"
+  }
+}

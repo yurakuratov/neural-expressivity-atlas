@@ -1,0 +1,11 @@
+{
+  "id": "language-families",
+  "title": "Language family inclusion",
+  "input": "One symbol per step over a shared finite alphabet (Lean Char in the matrices).",
+  "domain": "All finite words, including ε.",
+  "output": "One Boolean decision.",
+  "timing": "After the final symbol, or at initialization for ε. No extra tokens.",
+  "success": "For every recognizer on the source side there exists a single target recognizer accepting exactly the same words at all lengths. A negative result needs one source language outside the target family.",
+  "comparison": "families.html",
+  "comparisonLabel": "Compare language families and reference classes"
+}

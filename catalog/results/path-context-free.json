@@ -1,0 +1,25 @@
+{
+  "id": "path-context-free",
+  "title": "Existential stack paths equal CFL",
+  "origin": "atlas",
+  "kind": "Construction",
+  "setups": [
+    "nd-path"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "Over any finite alphabet, real-time nondeterministic stacks with existential acceptance recognize exactly the context-free languages, including the empty-word case.",
+  "correspondence": "Compile a grammar to terminal-first rules with at most two pending variables, storing the first in finite control. Conversely, build a grammar for popping a top symbol or accepting without removing it. This concerns unweighted paths. The normalized reading of DuSell and Chiang uses additional information.",
+  "module": "Research.LanguageFamilies.PathGrammar",
+  "declaration": "NNExpressivity.Families.NDG.path_eq_context_free",
+  "contract": "lf_path_eq_context_free",
+  "uses": [],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

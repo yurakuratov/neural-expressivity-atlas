@@ -1,0 +1,18 @@
+{
+  "id": "nd-path",
+  "title": "NS-RNN · accepting path",
+  "family": "Recurrent",
+  "paper": "ns-rnn",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "NS-RNN · accepting path",
+    "update": "Relational transitions, possibly multiple initial states",
+    "data": "Finite controls and stack alphabet, unbounded height and branch count",
+    "read": "Existence of a final state/top pair passing the predicate",
+    "dependence": "One fixed recognizer per language at every length"
+  }
+}

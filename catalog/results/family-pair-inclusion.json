@@ -1,0 +1,42 @@
+{
+  "id": "family-pair-inclusion",
+  "title": "Inclusion for every pair of the eleven setups",
+  "origin": "atlas",
+  "kind": "Construction",
+  "setups": [
+    "fo-relu",
+    "fo-sigmoid",
+    "fo-tanh",
+    "fo-gru",
+    "fo-lstm",
+    "hard-stack",
+    "frames",
+    "nd-path",
+    "mamba-bit",
+    "mamba2-bit",
+    "gated-rounded"
+  ],
+  "tasks": [
+    "language-families"
+  ],
+  "claim": "The inclusion test agrees with set inclusion of recognized languages in every direction. Among 55 unordered pairs there are 12 equalities, 41 strict inclusions and two incomparable pairs.",
+  "correspondence": "Every setup uses the same alphabet, Char. The classifier factors through five language families. CI compares the generated directed cells with the proved decision table. The theorem covers model pairs only.",
+  "module": "Research.LanguageFamilies.PairCertificate",
+  "declaration": "NNExpressivity.Families.pair_inclusion",
+  "contract": "lf_pair_inclusion",
+  "uses": [
+    "orbit-regular",
+    "hard-stack-regular",
+    "path-hard-stack",
+    "binary-scan-regular",
+    "rounded-gated-regular",
+    "scan-gated-separation"
+  ],
+  "authors": [
+    "ark2016"
+  ],
+  "formalizers": [
+    "ark2016"
+  ],
+  "reviewers": []
+}

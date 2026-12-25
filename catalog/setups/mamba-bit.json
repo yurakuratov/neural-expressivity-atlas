@@ -1,0 +1,21 @@
+{
+  "id": "mamba-bit",
+  "title": "Mamba · binary scan",
+  "family": "Recurrent",
+  "paper": "mamba",
+  "fields": {
+    "input": "One symbol per step",
+    "alphabet": "Char",
+    "markers": "none",
+    "length": "n input symbols",
+    "steps": "n",
+    "architecture": "Mamba · binary scan",
+    "update": "Local cell table, separate decay indices",
+    "data": "Binary persistent entries, unrestricted intermediate type",
+    "read": "Arbitrary classifier of current letter, convolution and updated cells",
+    "dependence": "One fixed recognizer per language at every length",
+    "depth": "1",
+    "width": "Fixed for the language",
+    "window": "Fixed causal convolution buffer"
+  }
+}

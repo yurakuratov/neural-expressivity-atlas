@@ -1,0 +1,369 @@
+{
+  "models": {
+    "fo-relu": {
+      "short": "ReLU",
+      "scope": "A single layer with ReLU. Finitely many reachable hidden vectors over all prefixes. For a q-state DFA on s symbols, qs + 1 hidden units suffice.",
+      "lean": "reluRNN"
+    },
+    "fo-sigmoid": {
+      "short": "Sigm",
+      "scope": "A single layer with sigmoid. Finitely many reachable hidden vectors over all prefixes. For a q-state DFA on s symbols, 2(qs + 1) hidden units suffice.",
+      "lean": "sigmoidRNN"
+    },
+    "fo-tanh": {
+      "short": "Tanh",
+      "scope": "A single layer with tanh. Finitely many reachable hidden vectors over all prefixes. For a q-state DFA on s symbols, 2(qs + 1) hidden units suffice.",
+      "lean": "tanhRNN"
+    },
+    "fo-gru": {
+      "short": "GRU",
+      "scope": "A single layer with sigmoid gates, tanh, reset before the candidate matrix. Finitely many reachable hidden vectors over all prefixes. For a q-state DFA on s symbols, q(s + 1) hidden units suffice.",
+      "lean": "gru"
+    },
+    "fo-lstm": {
+      "short": "LSTM",
+      "scope": "A single layer with sigmoid gates and tanh. Finitely many reachable (cell, hidden) pairs over all prefixes. For a q-state DFA on s symbols, 2(qs + 1) hidden units suffice.",
+      "lean": "lstm"
+    },
+    "hard-stack": {
+      "short": "Stack",
+      "scope": "A finite controller sees the top. One push, pop or stay per letter, no silent steps. Popping an empty stack does nothing.",
+      "lean": "hardStack"
+    },
+    "frames": {
+      "short": "Frames",
+      "scope": "One persistent stack. A push saves a finite hidden/cell pair and a parent link. Pop restores the parent. Allocated addresses are invisible.",
+      "lean": "frames"
+    },
+    "nd-path": {
+      "short": "Path",
+      "scope": "Each branch reads one symbol, then pushes, pops or stays. Acceptance needs one successful branch. No weights or joint support test.",
+      "lean": "ndPath"
+    },
+    "mamba-bit": {
+      "short": "M1",
+      "scope": "One layer with separate decay indices. Each hidden coordinate reads only its own previous value. Hidden cells and buffer entries are binary. Local maps are arbitrary.",
+      "lean": "mambaBit"
+    },
+    "mamba2-bit": {
+      "short": "M2",
+      "scope": "One layer with one shared decay per head. Each hidden coordinate reads only its own previous value. Hidden cells and buffer entries are binary. Local maps are arbitrary.",
+      "lean": "mambaTwoBit"
+    },
+    "gated-rounded": {
+      "short": "GDN",
+      "scope": "Unit keys, 0 < α, β < 1. Each exact update rounds to the nearest point of a fixed finite grid. A fixed causal window determines the controls.",
+      "lean": "gatedRounded"
+    }
+  },
+  "classes": {
+    "reg": {
+      "short": "REG",
+      "title": "REG",
+      "scope": "Regular languages. A deterministic finite automaton suffices."
+    },
+    "dcfl": {
+      "short": "DCFL",
+      "title": "DCFL",
+      "scope": "Deterministic context-free languages. A deterministic pushdown automaton may take silent steps."
+    },
+    "cfl": {
+      "short": "CFL",
+      "title": "CFL",
+      "scope": "Context-free languages, including grammars generating ε."
+    },
+    "ta": {
+      "short": "TA",
+      "title": "TA",
+      "scope": "Ordinary finite trellis automata. Each cell applies one shared rule to adjacent children."
+    },
+    "fb-ta": {
+      "short": "FB-TA",
+      "title": "FB-TA",
+      "scope": "Feedback trellis automata. The left prefix state also determines each new leaf."
+    },
+    "csl": {
+      "short": "CSL",
+      "title": "CSL",
+      "scope": "Context-sensitive languages, using nondeterministic linear space with ε allowed."
+    },
+    "rec": {
+      "short": "REC",
+      "title": "REC",
+      "scope": "Decidable languages. A Turing machine halts on all inputs."
+    },
+    "re": {
+      "short": "RE",
+      "title": "RE",
+      "scope": "Recursively enumerable languages. A Turing machine halts and accepts exactly on members, with divergence allowed otherwise."
+    }
+  },
+  "facts": [
+    [
+      "fo-relu",
+      "⊆",
+      "reg",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "fo-relu",
+      "orbit-regular"
+    ],
+    [
+      "fo-sigmoid",
+      "⊆",
+      "reg",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "fo-sigmoid",
+      "orbit-regular"
+    ],
+    [
+      "fo-tanh",
+      "⊆",
+      "reg",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "fo-tanh",
+      "orbit-regular"
+    ],
+    [
+      "fo-gru",
+      "⊆",
+      "reg",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "fo-gru",
+      "orbit-regular"
+    ],
+    [
+      "fo-lstm",
+      "⊆",
+      "reg",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "fo-lstm",
+      "orbit-regular"
+    ],
+    [
+      "reg",
+      "⊆",
+      "hard-stack",
+      "hard-stack-regular"
+    ],
+    [
+      "hard-stack",
+      "⊈",
+      "reg",
+      "hard-stack-regular"
+    ],
+    [
+      "hard-stack",
+      "⊆",
+      "nd-path",
+      "path-hard-stack"
+    ],
+    [
+      "nd-path",
+      "⊈",
+      "hard-stack",
+      "path-hard-stack"
+    ],
+    [
+      "mamba-bit",
+      "⊆",
+      "reg",
+      "binary-scan-regular"
+    ],
+    [
+      "reg",
+      "⊈",
+      "mamba-bit",
+      "binary-scan-regular"
+    ],
+    [
+      "gated-rounded",
+      "⊆",
+      "reg",
+      "rounded-gated-regular"
+    ],
+    [
+      "reg",
+      "⊈",
+      "gated-rounded",
+      "rounded-gated-regular"
+    ],
+    [
+      "mamba-bit",
+      "⊈",
+      "gated-rounded",
+      "scan-gated-separation"
+    ],
+    [
+      "gated-rounded",
+      "⊈",
+      "mamba-bit",
+      "scan-gated-separation"
+    ],
+    [
+      "hard-stack",
+      "⊆",
+      "frames",
+      "hard-stack-to-frames"
+    ],
+    [
+      "frames",
+      "⊆",
+      "hard-stack",
+      "frames-to-hard-stack"
+    ],
+    [
+      "mamba-bit",
+      "⊆",
+      "mamba2-bit",
+      "mamba-bit-to-mamba2-bit"
+    ],
+    [
+      "mamba2-bit",
+      "⊆",
+      "mamba-bit",
+      "mamba2-bit-to-mamba-bit"
+    ],
+    [
+      "nd-path",
+      "⊆",
+      "cfl",
+      "path-context-free"
+    ],
+    [
+      "cfl",
+      "⊆",
+      "nd-path",
+      "path-context-free"
+    ],
+    [
+      "hard-stack",
+      "⊆",
+      "dcfl",
+      "determinism"
+    ],
+    [
+      "dcfl",
+      "⊈",
+      "hard-stack",
+      "determinism"
+    ],
+    [
+      "dcfl",
+      "⊆",
+      "cfl",
+      "ambiguity"
+    ],
+    [
+      "cfl",
+      "⊈",
+      "dcfl",
+      "ambiguity"
+    ],
+    [
+      "reg",
+      "⊆",
+      "ta",
+      "trellis"
+    ],
+    [
+      "ta",
+      "⊈",
+      "cfl",
+      "trellis"
+    ],
+    [
+      "hard-stack",
+      "⊈",
+      "ta",
+      "selector"
+    ],
+    [
+      "ta",
+      "⊆",
+      "fb-ta",
+      "feedback"
+    ],
+    [
+      "hard-stack",
+      "⊆",
+      "fb-ta",
+      "feedback"
+    ],
+    [
+      "cfl",
+      "⊆",
+      "csl",
+      "hierarchy"
+    ],
+    [
+      "csl",
+      "⊈",
+      "cfl",
+      "hierarchy"
+    ],
+    [
+      "csl",
+      "⊆",
+      "rec",
+      "hierarchy"
+    ],
+    [
+      "rec",
+      "⊆",
+      "re",
+      "hierarchy"
+    ]
+  ],
+  "references": {
+    "determinism": {
+      "title": "One action versus silent moves",
+      "note": "A deterministic pushdown machine can keep two counts, discard one block silently after a query and check the other. The suffix-minima obstruction rules this out with just one action per input symbol.",
+      "url": "family-notes.html#determinism"
+    },
+    "ambiguity": {
+      "title": "Determinism and ambiguity",
+      "note": "Every deterministic pushdown language is context-free and unambiguous. The standard union of two adjacent-count tests is inherently ambiguous.",
+      "url": "family-notes.html#ambiguity"
+    },
+    "trellis": {
+      "title": "Trellis lower bounds",
+      "note": "Extend the prefix DFA state by the last letter of the suffix. A linear conjunctive grammar for three equal blocks witnesses a trellis language outside CFL.",
+      "url": "family-notes.html#trellis"
+    },
+    "selector": {
+      "title": "The block selector",
+      "note": "A stack chooses a block by its index and compares its length to the suffix. A trellis would have to encode k independent answers on two borders of length k.",
+      "url": "family-notes.html#selector"
+    },
+    "feedback": {
+      "title": "Feedback and stack simulation",
+      "note": "A feedback leaf records the new command. Combining a diagonal from the newest slot to the oldest implements a single pop while carrying the new controller state.",
+      "url": "family-notes.html#feedback"
+    },
+    "hierarchy": {
+      "title": "From grammars to machine classes",
+      "note": "A bounded grammar derivation uses linear space. Three equal blocks separate CSL from CFL. Reachability in the finite configuration graph is decidable, and every decider is a recognizer.",
+      "url": "family-notes.html#hierarchy"
+    }
+  }
+}
