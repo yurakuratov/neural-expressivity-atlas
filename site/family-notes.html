@@ -8,6 +8,21 @@ The <a href="result-dfa-compiler-widths.html">DFA compilers</a> also bound the r
 The arguments below explain the class axis. Each direction in the matrix lists
 its own evidence. A blank direction in the proof record carries no conclusion.</p>
 
+<h2 id="binary-tables">What the binary scans can do</h2>
+<p>B1 and B2 retain the wiring of Mamba and Mamba-2 respectively, with arbitrary local tables.
+A table can negate a bit on every letter. A positive affine update followed by nearest
+rounding to two distinct values cannot reverse their order. After the input window
+fills on a repeated letter, each non-flipping bit map is constant or the identity.
+This rules out the odd-length witness for that numerical specialization.</p>
+<p>The comparison with rounded gated delta memory concerns these tables.
+For results on parity under numerical assumptions, see
+<a href="https://arxiv.org/pdf/2411.12537v5#page=5">Grazzi et al., Theorem 1</a> and
+<a href="https://arxiv.org/pdf/2405.17394v1#page=5">Sarrof et al., Theorem 2</a>
+(the atlas entry for nonnegative diagonal transitions at fixed fractional precision).</p>
+<p>Binary storage also matters. With any fixed number of binary cells the eventual
+period on a repeated block divides two. If the finite alphabet can instead be chosen
+for each language, one cell can store the entire DFA state. Every such scan has
+finite memory, so the union equals REG.</p>
 <h2 id="grammar">An accepting path and a context-free grammar</h2>
 <p><a href="result-path-context-free.html">Both directions are formalized in Lean</a> over every finite alphabet.
 A variable can generate a segment that removes one stack symbol for the first

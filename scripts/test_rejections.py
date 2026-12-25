@@ -36,6 +36,22 @@ class RejectionTests(unittest.TestCase):
         for proof in data['sources'].values():
             self.assertNotEqual(proof['label'], 'Lean checked')
 
+    def test_family_contract_mismatch(self):
+        import families
+        spec = json.loads(families.CATALOG.read_text(encoding='utf-8'))
+        db = load()
+        with patch.object(families, 'CATALOG') as catalog:
+            edge = next(e for e in spec['facts'] if e[0] == 'mamba-bit' and e[2] == 'reg')
+            edge[1] = '⊈'
+            catalog.read_text.return_value = json.dumps(spec)
+            with self.assertRaisesRegex(ValueError, 'Unsupported direction'):
+                build_families(db, {})
+            edge[1] = '⊆'
+            spec['models']['fo-relu']['lean'] = 'lstm'
+            catalog.read_text.return_value = json.dumps(spec)
+            with self.assertRaisesRegex(ValueError, 'Lean constructor'):
+                build_families(db, {})
+
     def test_lean_source_line_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)/'Counter.lean'

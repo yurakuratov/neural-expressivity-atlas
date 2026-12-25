@@ -9,6 +9,39 @@ MARKS = {(True, True): '=', (True, False): '⊊', (False, True): '⊋',
          (True, None): '⊆', (None, True): '⊇', (None, None): '?'}
 
 
+# Stable IDs bind the displayed models to the constructors used by the Lean probes.
+SETUPS = {
+    'fo-relu': 'reluRNN', 'fo-sigmoid': 'sigmoidRNN', 'fo-tanh': 'tanhRNN',
+    'fo-gru': 'gru', 'fo-lstm': 'lstm', 'hard-stack': 'hardStack',
+    'frames': 'frames', 'nd-path': 'ndPath', 'mamba-bit': 'mambaBit',
+    'mamba2-bit': 'mambaTwoBit', 'gated-rounded': 'gatedRounded',
+}
+
+
+def contract_edges():
+    """Only these directed statements follow directly from the registered contracts."""
+    def strict(a, b):
+        return {(a, '⊆', b), (b, '⊈', a)}
+
+    def equal(a, b):
+        return {(a, '⊆', b), (b, '⊆', a)}
+
+    return {
+        'lf_recurrent_classes': set().union(*(equal(m, 'reg') for m in SETUPS if m.startswith('fo-'))),
+        'lf_path_eq_context_free': equal('nd-path', 'cfl'),
+        'lf_regular_lt_stack': strict('reg', 'hard-stack'),
+        'lf_stack_lt_path': strict('hard-stack', 'nd-path'),
+        'lf_scan_lt_regular': strict('mamba-bit', 'reg'),
+        'lf_gated_lt_regular': strict('gated-rounded', 'reg'),
+        'lf_scan_gated_incomparable': {('mamba-bit', '⊈', 'gated-rounded'),
+                                       ('gated-rounded', '⊈', 'mamba-bit')},
+        'lf_hard_to_frames': {('hard-stack', '⊆', 'frames')},
+        'lf_frames_to_hard': {('frames', '⊆', 'hard-stack')},
+        'lf_mamba_to_two': {('mamba-bit', '⊆', 'mamba2-bit')},
+        'lf_two_to_mamba': {('mamba2-bit', '⊆', 'mamba-bit')},
+    }
+
+
 def closure(nodes, facts):
     """Propagate X ⊆ Y transitively. Refute X ⊆ Y only via A ⊆ X, A ⊈ B, Y ⊆ B."""
     outgoing = {n: [] for n in nodes}
@@ -48,14 +81,19 @@ def build(db, verified):
     models, classes = spec['models'], spec['classes']
     nodes = {**models, **classes}
     sources = {}
+    if {key: entry.get('lean') for key, entry in models.items()} != SETUPS:
+        raise ValueError('Setup ID does not match the Lean constructor')
+    allowed = contract_edges()
     for key, entry in models.items():
         entry.update(setup=key, title=db['setups'][key]['title'])
-    for a, _, b, key in spec['facts']:
+    for a, mark, b, key in spec['facts']:
         if key in spec['references']:
             ref = spec['references'][key]
             sources[key] = dict(**ref, label='Mathematical argument · outside Lean')
             continue
         result = db['results'][key]
+        if (a, mark, b) not in allowed.get(result.get('contract'), set()):
+            raise ValueError(f'Unsupported direction for {key}: {a} {mark} {b}')
         for node in (a, b):
             if node in models and node not in result['setups']:
                 raise ValueError(f'{key} does not cover {node}')

@@ -41,13 +41,13 @@
       "lean": "ndPath"
     },
     "mamba-bit": {
-      "short": "M1",
-      "scope": "One layer with separate decay indices. Each hidden coordinate reads only its own previous value. Hidden cells and buffer entries are binary. Local maps are arbitrary.",
+      "short": "B1",
+      "scope": "One layer with separate decay indices. Only the wiring follows Mamba. A cell reads its own prior bit and may flip it. A positive affine update with nearest rounding cannot. Hidden and buffer entries are binary. A freely chosen finite storage alphabet gives REG.",
       "lean": "mambaBit"
     },
     "mamba2-bit": {
-      "short": "M2",
-      "scope": "One layer with one shared decay per head. Each hidden coordinate reads only its own previous value. Hidden cells and buffer entries are binary. Local maps are arbitrary.",
+      "short": "B2",
+      "scope": "One layer with one shared decay index per head. Only the wiring follows Mamba-2. A cell reads its own prior bit and may flip it. A positive affine update with nearest rounding cannot. Hidden and buffer entries are binary. A freely chosen finite storage alphabet gives REG.",
       "lean": "mambaTwoBit"
     },
     "gated-rounded": {
